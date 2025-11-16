@@ -1,0 +1,1329 @@
+/* Consolidated stylesheet (all inline styles moved here) */
+
+:root {
+  --green-600: #819171;
+  --green-800: #006400;
+  --blue-600: #1976d2;
+  --muted: #BBB4B4;
+  --muted-dark: #AFA7A7;
+  --footer-height: 64px; /* added: fixed footer height */
+}
+
+/* ensure page fills viewport so footer placement is consistent */
+html, body { height: 100%; }
+
+/* reserve space at bottom so fixed footer does not overlap content */
+body { padding-bottom: var(--footer-height); }
+
+/* Base */
+html, body { max-width: 100vw; overflow-x: hidden; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f8fff8; font-size: 16px; color:#222; zoom:100%; }
+
+/* Utility */
+.hidden { display: none !important; }
+.hidden-inline { display:inline-block !important; }
+
+/* Layout */
+.container { display:flex; flex-direction:row; }
+.sidebar { display: none !important; }
+.sidebar ul { list-style:none; padding:0; margin:0; }
+.sidebar a { color:inherit; text-decoration:none; display:block; width:100%; }
+.sidebar a:focus, .sidebar a:hover { outline:none; background-color:var(--muted-dark); }
+.sidebar a.active { background-color:var(--muted-dark); }
+.sidebar li { padding:16px 24px; font-size:1.1em; color:#333; cursor:pointer; transition:background .2s; font-weight:bold; }
+
+/* Main content */
+.main-content { box-sizing: border-box; flex:1; min-width:0; padding:32px; }
+
+/* Header */
+.header {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: space-between;
+}
+.header-left { margin: 0; padding: 0; display: flex; align-items: center; }
+.header-left img.logo2 { display:block; width:72px; height:auto; margin:0; padding:0; }
+.header-right { display:flex; align-items:center; position:relative; }
+
+/* Search */
+.search-box { background:#fffef7; border-radius:20px; padding:4px 12px; margin-left:20px; display:flex; align-items:center; width:300px; position:relative; }
+.search-box input { border:none; outline:none; padding:6px 10px; border-radius:20px; width:100%; background:transparent; font-size:1em; }
+.search-exit { position:absolute; right:6px; top:6px; background:#bbb; color:#222; border:none; border-radius:50%; width:26px; height:26px; font-size:1.1em; line-height:0; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.search-results { position:absolute; top:38px; left:0; width:100%; background:#fff; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.13); z-index:2000; max-height:220px; overflow-y:auto; }
+
+/* Search result item */
+.search-result-item { padding:10px 16px; cursor:pointer; border-bottom:1px solid #b6ffbc; }
+
+/* Avatar & menu */
+.avatar { width:40px; height:40px; border-radius:50%; margin-left:12px; object-fit:cover; cursor:pointer; position:relative; }
+/* changed: account menu should be positioned but hidden via .hidden class;
+   previously it was display:none by default which prevented show()/remove('hidden') from working */
+.account-menu {
+  /* visible by default; .hidden class will hide it when needed */
+  display: block;
+  position: absolute;
+  top: 56px;    /* align slightly below avatar */
+  right: 12px;  /* float near the avatar */
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  z-index: 1000;
+  min-width: 140px;
+  padding: 6px;
+  box-sizing: border-box;
+}
+/* keep compatibility in case other code uses .account-menu.show */
+.account-menu.show { display:block; }
+/* ensure hidden class still hides the menu */
+.account-menu.hidden { display: none !important; }
+.account-btn { width:100%; padding:12px 0; border:none; background:none; font-size:1em; cursor:pointer; color:#333; border-radius:12px; }
+
+/* Logo */
+.logo { max-width:320px; width:100%; height:auto; display:block; margin-left:auto; margin-right:auto; margin-bottom:32px; }
+
+/* Home layout */
+.home-split { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
+.home-search-center { display:flex; justify-content:center; align-items:center; flex-direction:column; width:100%; }
+.home-search-row { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+.home-search-row .field { display:flex; flex-direction:column; }
+.home-search-row label { margin-bottom:6px; font-weight:bold; }
+.home-search-row select { padding:12px 18px; border-radius:24px; font-size:1.05em; border:1px solid #ccc; background:#fff; }
+.home-search-row .place { width:360px; }
+.home-search-row .city { width:220px; }
+.search-actions { margin-top:18px; text-align:center; }
+
+/* Quote & description */
+.quote-block { margin-top:36px; margin-bottom:32px; width:100%; display:flex; flex-direction:column; align-items:center; }
+.quote-text { font-size:2.1em; font-weight:bold; color:#006400; letter-spacing:2.5px; margin-bottom:18px; text-transform:uppercase; text-align:center; line-height:1.15; }
+.description-block { margin-top:60px; margin-bottom:32px; width:100%; display:flex; flex-direction:column; align-items:center; }
+.description-text { font-size:1.35em; color:#222; max-width:800px; margin:0 auto; text-align:justify; line-height:1.5; }
+
+/* Home images */
+.home-images-column { display:flex; flex-direction:column; align-items:flex-end; gap:24px; }
+.manhole-img { max-width:700px; width:100%; height:400px; border-radius:18px; box-shadow:0 2px 12px rgba(0,0,0,0.07); border:4px solid #959279; object-fit:cover; }
+.baha-img { width:340px; height:260px; object-fit:cover; border-radius:18px; box-shadow:0 2px 12px rgba(0,0,0,0.07); border:4px solid #959279; margin-top:24px; }
+
+/* Dashboard */
+.dashboard-gauges { display:flex; gap:48px; justify-content:center; align-items:flex-start; margin-top:32px; flex-wrap:wrap; }
+/* anchor gauges so we can position the status card relative to them */
+.dashboard-gauges { position: relative; }
+.gauge-card { background:#fff; border-radius:18px; box-shadow:0 2px 12px rgba(0,0,0,0.07); padding:32px 36px; display:flex; flex-direction:column; align-items:center; min-width:320px; margin-bottom:24px; }
+/* ensure gauge card can anchor absolute popups */
+.gauge-card { position: relative; }
+.box-title { margin-bottom:18px; color:#222; }
+.gauge-value { font-size:2.2em; font-weight:bold; color:#222; margin-top:12px; }
+.gauge-sub { font-size:1.1em; color:#666; margin-top:4px; }
+.device-status { margin-top:18px; text-align:center; }
+
+/* Device status card: small card that visually matches .gauge-card but compact */
+.device-status-card {
+  /* make it a block-level flex container so margin:auto centers it reliably */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* visual styling (keeps existing theme) */
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  padding: 12px 16px;
+  gap: 12px;
+
+  /* sizing & responsive centering */
+  width: min(88%, 640px); /* fills available space up to max width */
+  min-width: 220px;
+  max-width: 640px;
+  margin: 16px auto 22px; /* centers horizontally */
+  box-sizing: border-box;
+}
+
+/* tighter, slightly bolder label inside the card */
+.device-status-card .device-status-label {
+  font-size: 0.95rem;
+  color: #444;
+  font-weight: 700;
+}
+
+/* device-status value is normal, not excessive */
+.device-status-card .device-status-value {
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: #222;
+  background: transparent;
+  padding: 6px 10px;
+  border-radius: 8px;
+  min-width: 0;
+  box-shadow: none;
+}
+
+/* keep variant colors subtle but applied to inner value */
+.device-status-card .device-status-value.device-status-online { color: #0b5ea8; }
+.device-status-card .device-status-value.device-status-offline { color: #8b0000; }
+.device-status-card .device-status-value.device-status-warning { color: #5a4200; }
+.device-status-card .device-status-value.device-status-unknown { color: #333; }
+
+.device-status {
+  /* centered, non-positioned container so it does not interrupt surrounding flow */
+  display: flex;
+  justify-content: center; /* horizontally center the status */
+  align-items: center;     /* vertically center content inside the bar */
+  gap: 12px;               /* spacing between label/value/mini badges */
+  width: 100%;
+  max-width: 880px;        /* keeps it visually constrained to theme widths */
+  margin: 18px auto 24px;  /* centers block and preserves surrounding spacing */
+  box-sizing: border-box;
+  position: relative;      /* stay in normal flow (no overlap) */
+  z-index: 1;              /* ensure it sits above background elements but below popups */
+  text-align: center;      /* fallback for inline children */
+}
+
+/* ensure the inner compact value keeps the theme and does not expand excessively */
+.device-status .device-status-value,
+.device-status-card .device-status-value {
+  background: transparent;
+  padding: 6px 10px;
+  border-radius: 8px;
+  min-width: 0;
+  box-shadow: none;
+  font-weight: 500;
+  color: #222;
+}
+
+/* when a separate small inline variant is used, make it unobtrusive and centered */
+.device-status-row, .device-status-mini {
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* keep card variant centered and visually consistent */
+.device-status-card {
+  margin: 12px auto;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* Helper: external padding / offset so the device-status card can be placed between the two gauge cards.
+   Usage:
+     - Add class "device-status-between" to the .device-status-card element:
+         <div class="device-status-card device-status-between" ...>
+     - Optionally override CSS variables on .dashboard-gauges or :root:
+         --device-status-gap: 24px;   (vertical gap from gauges)
+         --device-status-padding: 12px 18px; */
+.dashboard-gauges {
+  --device-status-gap: 18px;
+  --device-status-padding: 10px 16px;
+}
+.dashboard-gauges > .device-status-card.device-status-between {
+  position: absolute !important;
+  left: 50% !important;
+  top: calc(100% + var(--device-status-gap)) !important;
+  transform: translateX(-50%) !important;
+  padding: var(--device-status-padding) !important;
+  width: min(64%, 560px) !important;
+  max-width: 640px !important;
+  margin: 0 !important;
+  z-index: 9 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+/* small / tight variant to reduce the gap */
+.dashboard-gauges > .device-status-card.device-status-between.tight {
+  --device-status-gap: 8px;
+}
+
+/* responsive: keep it in-flow on narrow screens */
+@media (max-width: 900px) {
+  .dashboard-gauges > .device-status-card.device-status-between {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    margin-top: var(--device-status-gap) !important;
+    padding: var(--device-status-padding) !important;
+  }
+}
+
+/* Monitoring */
+.monitoring-huge-box { width:100%; height:480px; background:#e0eaff; border-radius:18px; border:1.5px solid #b0b8c9; margin-top:24px; box-shadow:0 2px 12px rgba(0,0,0,0.07); display:block; }
+.monitoring-layout { display:flex; gap:24px; height:480px; }
+.camera-box { flex:1; background:#fff; border-radius:18px; box-shadow:0 2px 12px rgba(0,0,0,0.07); border:1.5px solid #b0b8c9; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:340px; padding:24px 0; cursor:pointer; }
+.latest-image { width:320px; height:240px; border-radius:12px; border:2px solid #388e3c; object-fit:cover; background:#eee; }
+.image-status { margin-top:12px; font-size:1em; color:#888; }
+.map-frame { width:95%; height:340px; border-radius:12px; overflow:hidden; box-shadow:0 1px 8px rgba(0,0,0,0.10); }
+
+/* Monitor map box */
+.monitor-map-box { flex:2; background:#e0eaff; border-radius:18px; box-shadow:0 2px 12px rgba(0,0,0,0.07); border:1.5px solid #b0b8c9; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+/* History */
+.history-huge-box {
+  width:100%;
+  min-height:480px; /* allow it to grow if page layout needs more space */
+  background:#fff6e0;
+  border-radius:18px;
+  border:1.5px solid #e0c9b0;
+  margin-top:24px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.07);
+  display:flex;
+  flex-direction:column;
+  overflow:visible; /* let inner flex children handle their own scrolling */
+}
+.history-controls { display:flex; gap:18px; align-items:center; margin-bottom:12px; justify-content:center; flex:0 0 auto; }
+.big-search-btn { padding:12px 24px; border-radius:24px; color:#fff; border:none; cursor:pointer; font-size:1.1em; min-width:120px; }
+
+.history-graph-container {
+  width:100%;
+  /* let this area grow and shrink inside .history-huge-box */
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.04);
+  padding:14px;
+  box-sizing:border-box;
+  gap:12px;
+  overflow:hidden; /* inner list will scroll */
+}
+
+/* container that holds the rendered sleep-log entries:
+   - fills available space
+   - scrolls vertically when entries overflow
+   - entries are left aligned (not centered) */
+.sleep-log-list {
+  width:100%;
+  /* fill remaining space inside history-graph-container */
+  flex:1 1 auto;
+  max-height:100%;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:stretch; /* make each .history-entry take full width */
+  padding-right:8px; /* leave room for scrollbar */
+  padding-bottom:28px; /* spacer so last item is fully visible when scrolled */
+  box-sizing:border-box;
+}
+
+/* ensure entries align left and are full width */
+.history-entry {
+  position: relative; /* keep absolute children positioned relative to entry */
+  background:#fff;
+  border-radius:10px;
+  padding:16px 20px;
+  font-size:1.15em;
+  color:#333;
+  box-shadow:0 1px 4px rgba(0,0,0,0.04);
+  border-left:5px solid #e0c9b0;
+  margin-bottom:12px;
+  width:100%;
+  align-self:stretch;
+}
+.history-entry .history-time { font-size:1.08em; font-weight:600; color:#222; margin-bottom:6px; }
+.history-row { 
+  position: relative; /* new: allows absolute positioning of delete button relative to the row */
+  display:flex; 
+  gap:18px; 
+  align-items:center; 
+  flex-wrap:wrap; 
+}
+.hist-lidar { color:#388e3c; font-weight:500; }
+.hist-ultra { color:#1976d2; font-weight:500; }
+.ub-html { color:#bfa100; font-weight:600; margin-left:8px; }
+/* delete button: vertically centered and pulled slightly inward from the edge */
+.entry-delete-btn {
+  position: absolute;
+  top: 50%;
+  /* position the button roughly one quarter from the right edge of the entry,
+     which places it nearer the log values but still visible. Adjust % as needed. */
+  right: 28%;
+  transform: translateY(-50%);
+  display: none;
+  background: #ff5252;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+  z-index: 60;
+}
+
+/* show on hover of the whole entry or the inner row */
+.history-entry:hover .entry-delete-btn,
+.history-row:hover .entry-delete-btn {
+  display: inline-block;
+}
+
+/* Small screens: keep button smaller and readable but still centered */
+@media (max-width: 700px) {
+  .entry-delete-btn { right: 12px; padding: 6px 8px; font-size: 0.95rem; top: 50%; transform: translateY(-50%); }
+  .history-entry { padding-right:72px; min-height:48px; }
+}
+
+/* Login */
+.login-container { min-height:100vh; display:flex; flex-direction:column; }
+.login-main { flex:1; display:flex; justify-content:center; align-items:center; }
+.login-box { background:#fff; border-radius:24px; box-shadow:0 2px 16px rgba(0,0,0,0.08); padding:48px 40px 36px 40px; min-width:380px; display:flex; flex-direction:column; align-items:center; }
+.login-logo { max-width:160px; margin-bottom:24px; }
+.login-form { width:100%; display:flex; flex-direction:column; gap:22px; }
+.login-form label { font-weight:bold; margin-bottom:8px; font-size:1.1em; }
+.login-form input[type="text"], .login-form input[type="password"] { padding:14px 18px; border-radius:24px; border:1.5px solid #ccc; font-size:1.1em; background:#f8fff8; outline:none; transition:border .2s; }
+.login-form input:focus { border:1.5px solid green; }
+.login-btn { padding:14px 0; border-radius:24px; background:var(--green-600); color:#fff; border:none; cursor:pointer; font-size:1.15em; font-weight:bold; margin-top:8px; width:100%; transition:background .2s; }
+.login-btn:hover { background:var(--green-800); }
+.login-error { color:#b00; background:#ffeaea; border-radius:12px; padding:10px 0; margin-bottom:8px; text-align:center; font-size:1em; display:none; }
+
+/* New compact hero for the login interface (replaces the old .login-header markup) */
+.login-hero {
+  background: linear-gradient(135deg, #eefaf0 0%, #dff3de 100%);
+  padding: 20px 12px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.login-hero-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 6px 8px;
+}
+.login-hero-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  border: 2px solid rgba(0,0,0,0.04);
+}
+.login-hero-text h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #11421b;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+.login-hero-tag {
+  margin: 2px 0 0;
+  color: #25622f;
+  font-size: 0.95rem;
+  opacity: 0.95;
+}
+
+/* Controls */
+.monitor-controls button { opacity:0; pointer-events:none; transition:opacity .2s; }
+.monitor-controls:hover button { opacity:1; pointer-events:auto; }
+.ctrl-btn { padding:12px 32px; border-radius:18px; background:#bbb; color:#333; border:none; font-size:1.1em; margin-bottom:8px; cursor:pointer; }
+.stop-btn { background:#b00; color:#fff; }
+.resume-detail-btn { background:green; color:#fff; }
+
+/* About / contact / footer */
+.about-text { font-size:1.08em; color:#333; text-align:justify; margin-bottom:18px; margin-top:18px; }
+.contact-info { display:flex; flex-direction:column; align-items:flex-start; gap:8px; font-size:1em; color:#222; margin-bottom:18px; }
+.contact-row { display:flex; gap:18px; align-items:center; }
+.contact-link { color:#006400; text-decoration:underline; }
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--footer-height);
+  padding: 12px 16px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* Highlight */
+.highlight-search { background:yellow; color:#222; padding:0 2px; }
+
+/* Accessibility helpers */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Responsive */
+@media (max-width:900px) {
+  .container { flex-direction:column; }
+  .sidebar { width:100%; display:flex; flex-direction:row; overflow-x:auto; border-radius:0 0 18px 18px; box-shadow:0 2px 8px rgba(0,0,0,0.07); position:sticky; top:0; z-index:10; padding-top:8px; }
+  .sidebar ul { display:flex; flex-direction:row; width:100%; justify-content:space-around; align-items:center; margin:0; padding:0; }
+  .sidebar li { padding:12px 10px; font-size:1em; min-width:90px; text-align:center; margin:0 8px; }
+  .main-content { padding:16px 4vw; }
+  .header { flex-direction:column; align-items:flex-start; font-size:1.1em; padding:12px 8px; }
+  .header-right { margin-top:10px; width:100%; justify-content:flex-start; }
+  .search-box { width:100%; min-width:0; margin-left:0; margin-bottom:8px; }
+  .avatar { margin-left:0; }
+  .logo { max-width:110px; margin-bottom:12px; }
+  .home-search-row { flex-direction:column; gap:10px; width:100%; }
+  .home-search-row .place, .home-search-row .city { width:100%; }
+  .big-search-btn { max-width:100%; }
+  .dashboard-gauges { flex-direction:column; gap:12px; }
+  .gauge-card { margin:0 0 12px 0; min-height:120px; }
+  .monitoring-layout, .monitoring-huge-box, .history-huge-box { height:180px; min-height:120px; padding:0; }
+  .history-entry { padding:10px 12px; font-size:1em; }
+  .login-box { min-width:90vw; padding:18px 2vw; }
+  .login-header { font-size:1.3em; padding:14px 0 8px 0; }
+  .login-logo { max-width:90px; margin-bottom:12px; }
+  .footer { font-size:0.95em; padding:8px 4px; }
+}
+
+@media (max-width:700px) {
+  body { font-size:15px; }
+  .logo { width:90px !important; height:auto !important; }
+  .home-search-center, .home-search-row, .login-main, .login-box { flex-direction:column !important; align-items:stretch !important; }
+  .home-search_row > .field { width:100% !important; margin-bottom:12px !important; }
+  #dashboard-gauges { flex-direction:column !important; gap:24px !important; align-items:stretch !important; }
+  #dashboard-gauges > div { min-width:0 !important; width:100% !important; box-sizing:border-box !important; }
+}
+
+/* Fix: stack camera + map on small screens and prevent image overlap */
+@media (max-width: 700px) {
+  .monitoring-huge-box,
+  .monitoring-huge-box.monitoring-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .camera-box,
+  .monitor-map-box,
+  .camera-controls-box {
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  /* Ensure camera image is not absolutely positioned and scales to container */
+  #latest-firebase-image,
+  .camera-box img,
+  .latest-image {
+    position: static !important;
+    display: block !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain;
+    margin: 0 auto;
+    z-index: 1;
+  }
+
+  /* Make the embedded map a usable height on small screens */
+  .map-frame {
+    width: 100% !important;
+    height: 300px !important;
+    min-height: 250px;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .camera-box .image-status {
+    text-align: center;
+    padding: 8px 0;
+  }
+}
+
+/* Safety: ensure camera images never overlap siblings on larger screens */
+.camera-box img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  position: relative;
+}
+
+/* Tab visibility: show only active tab-content */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+@media (max-width:500px) {
+  body { font-size:14px; }
+  .sidebar { font-size:0.95em; }
+  .main-content { padding:0 1vw; }
+  .logo { width:60px !important; }
+}
+
+@media (max-width:480px) {
+  .main-content { padding:8px 2vw; }
+  .sidebar li { font-size:0.95em; padding:8px 4px; min-width:70px; }
+  .login-box { min-width:98vw; padding:8px 1vw; }
+  .login-header { font-size:1em; }
+}
+
+/* moved from index.html <style> block */
+
+/* hide the original left sidebar but keep button functionality by moving to top-nav */
+.sidebar { display: none !important; }
+
+/* logo-row: three images in a row, all same fixed box size, 30% shadow.
+   MATERIALS.jpg rotated 90deg inside its box. Boxes won't overlap. */
+.logo-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+/* fixed square boxes so rotation doesn't change layout; scale applied by larger box size */
+.logo-row .logo-item {
+  width: 162px;    /* 120px * 1.35 = 162px (35% bigger) */
+  height: 162px;
+  flex: 0 0 auto;
+  display: block;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.3); /* 30% shadow */
+  transition: transform .22s ease, box-shadow .22s ease;
+  transform-origin: center center;
+  overflow: hidden;
+}
+/* rotate only the MATERIALS file inside the same-sized box */
+.logo-row .logo-item[src$="MATERIALS.jpg"],
+.logo-row .logo-item[src$="MATERIALS.JPG"] {
+  transform: rotate(90deg);
+}
+/* small screens: reduce boxes but keep equal size and prevent overlap */
+@media (max-width: 900px) {
+  .logo-row { gap: 10px; flex-wrap: wrap; }
+  .logo-row .logo-item { width: 126px; height: 126px; }
+  .logo-row .logo-item[src$="MATERIALS.jpg"],
+  .logo-row .logo-item[src$="MATERIALS.JPG"] { transform: rotate(90deg); }
+}
+
+/* header layout: logo left, nav center, search/avatar right */
+.header {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: space-between;
+}
+
+.header-left { margin: 0; padding: 0; display: flex; align-items: center; }
+.header-left img.logo2 { display:block; width:72px; height:auto; margin:0; padding:0; }
+
+.top-nav { display:flex; gap:10px; align-items:center; margin-left:6px; flex-wrap:wrap; }
+.top-nav a {
+  display:inline-block;
+  padding:8px 14px;
+  border-radius:18px;
+  text-decoration:none;
+  color:#444;
+  font-weight:700;
+  background:rgba(0,0,0,0.04);
+  transition:background .15s, color .15s;
+}
+.top-nav a.active { background:#cde9c7; color:#1b4d1b; }
+.top-nav a:hover { background:rgba(0,0,0,0.06); }
+
+.login-header { display:block; }
+
+@media (max-width: 900px) {
+  .top-nav a { padding:6px 10px; border-radius:14px; font-size:14px; }
+  .header-left img.logo2 { width:56px; }
+}
+
+/* Center only the main "details" area (keep header/top-nav in place) */
+/* Constrain width so centered content doesn't stretch full width */
+.main-content { box-sizing: border-box; }
+
+/* Center the logo-row and keep images same size */
+.logo-row { justify-content: center; margin: 12px auto; }
+.logo-row .logo-item { display:inline-block; margin: 0; }
+
+/* Center the search + quote + description blocks inside the main column */
+.home-search-center,
+.quote-block,
+.description-block {
+  max-width: 820px;      /* limit width for readability */
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;    /* center text inside these blocks */
+  box-sizing: border-box;
+}
+
+/* If the main layout uses two columns, keep the second column where it is.
+   But ensure the left column's internal content centers */
+.home-split > div:first-child { width: 100%; max-width: 880px; margin: 0 auto; }
+
+/* Keep header/top-nav and header-right as originally positioned */
+.header { justify-content: space-between; }
+
+/* Small screens: keep centered but narrower */
+@media (max-width: 900px) {
+  .home-search-center, .quote-block, .description-block { padding: 0 12px; max-width: 92%; }
+  .logo-row .logo-item { width: 126px; height: 126px; }
+}
+
+/* keep content centered while leaving visible edges on all four sides */
+.home-padding {
+  position: relative;            /* so absolutely positioned welcome sits inside */
+  width: calc(100% - 8vw);      /* leaves ~4vw gap left/right */
+  margin: 4vw auto;             /* leaves ~4vw gap top/bottom and centers horizontally */
+  padding: 4vw;                 /* internal padding on all four edges */
+  box-sizing: border-box;
+  max-width: 1280px;            /* prevents it from getting too wide on large screens */
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,0.06);
+  background: #f4fff0;          /* lighter green */
+}
+
+/* Welcome text in the top-left corner of the panel */
+.home-welcome {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  color: #11421b;
+  text-align: left;
+  z-index: 5;
+  max-width: 60%;
+}
+.home-welcome h1 {
+  margin: 0 0 6px 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+.home-welcome p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #1b4d1b;
+  opacity: 0.95;
+}
+
+/* tighten spacing on small screens */
+@media (max-width: 700px) {
+  .home-padding {
+    width: calc(100% - 6vw);
+    margin: 3vw auto;
+    padding: 3vw;
+    border-radius: 10px;
+  }
+  /* stack welcome into normal flow on narrow screens to avoid overlap */
+  .home-welcome {
+    position: relative;
+    top: auto;
+    left: auto;
+    max-width: 100%;
+    margin-bottom: 12px;
+  }
+}
+
+/* History panel: match Home padding + lighter green background */
+.history-huge-box {
+  position: relative;
+  background: #f4fff0;               /* same lighter green used for .home-padding */
+  width: calc(100% - 8vw);           /* leaves visible edges on left/right */
+  margin: 4vw auto;                  /* space top/bottom and center */
+  padding: 4vw;                      /* internal padding on all four edges */
+  box-sizing: border-box;
+  max-width: 1280px;
+  border-radius: 12px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+/* Make history controls / graph adapt inside the padded panel */
+.history-controls,
+.history-graph-container {
+  width: 100%;
+}
+
+/* Responsive adjustments */
+@media (max-width: 700px) {
+  .history-huge-box {
+    width: calc(100% - 6vw);
+    margin: 3vw auto;
+    padding: 3vw;
+    border-radius: 10px;
+  }
+}
+
+/* --- Desktop: force History panel and controls centered without touching mobile --- */
+@media (min-width: 901px) {
+  /* constrain history panel and center it on large screens */
+  .history-huge-box {
+    width: min(980px, 86%);
+    max-width: 980px;
+    margin: 40px auto;               /* center on the page */
+    padding: 32px;                   /* comfortable desktop padding */
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;             /* center children like controls and graph */
+  }
+
+  /* center the control buttons horizontally and keep placeholder slots visible */
+  .history-controls {
+    width: 100%;
+    justify-content: center;
+    gap: 20px;
+    align-items: center;
+  }
+  .history-control-slot {
+    display: inline-block;
+    min-width: 120px;
+    height: auto;
+    visibility: visible;
+  }
+
+  /* keep graph/container content constrained and centered inside the panel */
+  .history-graph-container {
+    width: 100%;
+    max-width: 920px;
+    box-sizing: border-box;
+    padding: 14px;
+  }
+
+  /* center and constrain the list of log entries */
+  .sleep-log-list {
+    max-width: 880px;
+    margin: 0 auto;
+    padding-right: 8px;
+    box-sizing: border-box;
+  }
+
+  /* make each entry centered within the list (desktop layout) */
+  .history-entry {
+    max-width: 820px;
+    margin: 10px auto;
+    padding-right: 72px; /* room for delete button */
+    box-sizing: border-box;
+  }
+
+  /* position delete button at the right edge (desktop-friendly) */
+  .entry-delete-btn {
+    right: 12px;
+    top: 12px;
+    transform: none;
+  }
+}
+
+/* Search button: match current design (green rounded pill, shadow, interactive states)
+   Applies to both the main home search button (.search-btn) and any existing .big-search-btn */
+.search-btn,
+.big-search-btn {
+  -webkit-appearance: none; /* vendor pref first */
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  /* sizing */
+  padding: 12px 22px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  border-radius: 24px;
+  min-width: 120px;
+
+  /* color / background */
+  color: #ffffff;
+  background: linear-gradient(180deg, #6fb36b 0%, #4caf50 100%); /* subtle top-to-bottom */
+  box-shadow: 0 10px 24px rgba(76,175,80,0.14), 0 2px 6px rgba(0,0,0,0.06);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* smaller variant used inside compact search rows */
+.home-search-row .search-btn,
+.search-box .search-btn {
+  padding: 10px 16px;
+  font-size: 1rem;
+  min-width: 100px;
+  margin-left: 8px;
+}
+
+/* Hover / focus / active states */
+.search-btn:hover,
+.big-search-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(76,175,80,0.16), 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.search-btn:active,
+.big-search-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 14px rgba(76,175,80,0.12);
+}
+
+.search-btn:focus,
+.big-search-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 6px rgba(76,175,80,0.12);
+}
+
+/* Disabled state */
+.search-btn[disabled],
+.big-search-btn[disabled] {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Responsive: full-width on narrow screens and inside stacked search rows */
+@media (max-width: 900px) {
+  .home-search-row .search-btn,
+  .search-box .search-btn,
+  .big-search-btn {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    padding: 12px 18px;
+    border-radius: 20px;
+    font-size: 1.02rem;
+  }
+}
+
+/* Ultrasonic info button + description */
+.ultrasonic-info-btn {
+  margin-top: 10px;
+  padding: 8px 14px;
+  font-size: 0.95rem;
+  border-radius: 16px;
+  border: none;
+  background: #2196f3;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(33,150,243,0.12);
+}
+.ultrasonic-info-btn[aria-expanded="true"] { background: #1976d2; }
+
+/* layout for ultrasonic level + info icon (button now positioned upper-left inside gauge-card) */
+.ultrasonic-level-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;    /* slightly increased to avoid overlap with the absolute "i" button */
+  width: 100%;
+  justify-content: center; /* center the level indicator inside the gauge-card */
+  box-sizing: border-box;
+  /* removed padding-left so the level badge truly centers */
+}
+
+/* small circular "i" info button (anchored to top-left padding of the gauge-card) */
+.ultrasonic-info-btn--small {
+  position: absolute;
+  top: 16px;    /* inside gauge-card padding (32px top); visually sits near upper-left */
+  left: 16px;   /* inside gauge-card padding (36px left) */
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 12px rgba(33,150,243,0.12);
+  background:#2196f3;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  z-index: 10;
+  transform: none;
+}
+.ultrasonic-info-btn--small[aria-expanded="true"] { background: #1976d2; color:#fff; }
+
+/* level indicator */
+.ultrasonic-level-indicator {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #e3f0ff;
+  color: #1976d2;
+  font-weight: 600;
+  font-size: 0.98rem;
+  min-width: 120px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Chatbox popup */
+.ultrasonic-chatbox {
+  position: absolute;
+  left: 12px; /* anchored left inside gauge-card so it appears near the 'i' */
+  top: calc(100% + 8px);
+  width: min(320px, 86%);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  padding: 10px;
+  z-index: 1200;
+  box-sizing: border-box;
+}
+.ultra-chat-arrow {
+  position: absolute;
+  top: -8px;
+  left: 24px;
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  background: #fff;
+  box-shadow: -2px -2px 6px rgba(0,0,0,0.05);
+  border-left-radius: 2px;
+  border-top-radius: 2px;
+}
+.ultra-chat-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+}
+.ultra-chat-header strong { color:#11421b; font-size:0.98rem; }
+.ultra-chat-close {
+  background:transparent;
+  border:none;
+  cursor:pointer;
+  font-size:0.95rem;
+  padding:4px 6px;
+  border-radius:6px;
+}
+.ultra-chat-body { color:#222; line-height:1.35; }
+.ultra-chat-msg { margin:8px 0; background:#f6f9ff; padding:8px 10px; border-radius:8px; font-size:0.95rem; color:#0d47a1; }
+
+/* use hidden class to hide chatbox */
+.ultrasonic-chatbox.hidden { display:none !important; }
+
+/* keep screen-reader only helper if your .sr-only exists elsewhere */
+.sr-only { position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; border:0; padding:0; margin:-1px; }
+
+/* Lidar status badge (updated: semi‑transparent / lighter like ultrasonic indicator) */
+.lidar-status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  min-width: 160px;
+  text-align: center;
+  box-sizing: border-box;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+
+  /* make the badge somewhat transparent / airy similar to the ultrasonic indicator */
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(0,0,0,0.06);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* status variants — use translucent gradients so the badge keeps a light / semi-transparent look */
+.lidar-status.status-ok {
+  background: linear-gradient(180deg, rgba(76,175,80,0.14), rgba(56,142,60,0.12));
+  color: #145214;
+}
+.lidar-status.status-normal {
+  background: linear-gradient(180deg, rgba(155,210,155,0.16), rgba(111,179,107,0.12));
+  color: #063d06;
+}
+.lidar-status.status-clog {
+  background: linear-gradient(180deg, rgba(255,180,166,0.16), rgba(255,112,67,0.14));
+  color: #6a1b0b;
+}
+.lidar-status.status-error {
+  background: linear-gradient(180deg, rgba(255,138,128,0.18), rgba(244,67,54,0.14));
+  color: #7b0000;
+}
+.lidar-status.status-unknown {
+  background: linear-gradient(180deg, rgba(224,224,224,0.6), rgba(189,189,189,0.5));
+  color: #333;
+}
+
+/* Phase-specific lidar status colors (kept semi-transparent) */
+.lidar-status.status-phase1 {
+  background: linear-gradient(180deg, rgba(33,150,243,0.14), rgba(25,118,210,0.12)); /* blue, semi-transparent */
+  color: #073b70;
+}
+.lidar-status.status-phase2 {
+  background: linear-gradient(180deg, rgba(255,245,157,0.18), rgba(255,235,59,0.15)); /* yellow, semi-transparent */
+  color: #4b3b00;
+}
+
+/* ensure it centers with the gauge content and doesn't overlap absolute elements */
+.gauge-card .lidar-status { margin-left: auto; margin-right: auto; }
+/* Lidar alert (exclamation) shown after 60s of persistent "Clog suspected" */
+.lidar-alert {
+  display: inline-block;
+  margin-left: 6px;
+  color: #b71c1c;           /* strong red */
+  font-weight: 900;
+  font-size: 1.1rem;
+  line-height: 1;
+  min-width: 18px;
+  text-align: center;
+  vertical-align: middle;
+}
+/* .hidden class already exists and is used to hide/show the alert */
+.lidar-alert.hidden { display: none !important; }
+/* animate stroke color changes for gauge bars */
+#lidar-gauge-bar, #ultrasonic-gauge-bar {
+  transition: stroke 260ms ease, stroke-width 180ms ease;
+}
+
+/* Placeholder slots so single Refresh button sits in the former middle position */
+.history-control-slot {
+  min-width: 120px; /* matches .big-search-btn min-width */
+  display: inline-block;
+  height: 0;        /* keep visual spacing but no visible content */
+  visibility: hidden;
+}
+
+/* Hover-reveal delete button for history entries */
+.history-entry { position: relative; }
+.entry-delete-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  display: none;
+  background: #ff5252;
+  color: #fff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+}
+.history-entry:hover .entry-delete-btn,
+.history-row:hover .entry-delete-btn {
+  display: inline-block;
+}
+
+/* --- Mobile fixes for History panel --- */
+@media (max-width: 900px) {
+  /* Stack history controls and make action buttons full width */
+  .history-controls {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .history-controls .big-search-btn,
+  .history-controls .big-search-btn.btn-orange,
+  .history-controls .big-search-btn.btn-danger {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    box-sizing: border-box;
+    height: auto;
+  }
+
+  /* Remove placeholder slots on small screens so they don't create overlap */
+  .history-control-slot { display: none !important; }
+
+  /* Make the history panel more compact and fluid */
+  .history-huge-box {
+    width: calc(100% - 6vw);
+    margin: 3vw auto;
+    padding: 3vw;
+    min-height: 300px;
+    height: auto;
+  }
+
+  .history-graph-container { padding: 8px; }
+  .sleep-log-list { padding-right: 8px; padding-bottom: 20px; }
+
+  /* Make each entry full width and give right room for delete button */
+  .history-entry {
+    padding: 12px 16px 12px 16px;
+    margin-bottom: 10px;
+    width: 100%;
+    align-self: stretch;
+    box-sizing: border-box;
+    padding-right: 72px; /* room for delete button */
+  }
+
+  /* Place delete button anchored to the right edge (mobile-friendly) */
+  .entry-delete-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    transform: none;
+    display: none;
+    padding: 6px 10px;
+    font-size: 0.95rem;
+  }
+}
+
+/* Extra small screens tweak */
+@media (max-width: 420px) {
+  .history-huge-box { padding: 4vw; margin: 4vw auto; min-height: 280px; }
+  .history-entry { padding-right: 64px; font-size: 0.98rem; }
+  .entry-delete-btn { padding: 6px 8px; right: 10px; top: 10px; }
+}
+
+/* Image modal (fullscreen viewer) */
+.image-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.6);
+  padding: 20px;
+  box-sizing: border-box;
+}
+.image-modal.open { display: flex; }
+
+.image-modal-content {
+  max-width: 96vw;
+  max-height: 96vh;
+  width: auto;
+  background: transparent;
+  border-radius: 10px;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+/* toolbar */
+.modal-toolbar {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.modal-btn {
+  background: rgba(255,255,255,0.95);
+  border: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.16);
+}
+.modal-btn:hover { transform: translateY(-2px); }
+
+/* body that holds the image */
+.modal-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  padding: 6px;
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+/* full-size image (keeps aspect ratio and fits screen) */
+#modal-image {
+  max-width: 92vw;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  background: #fff;
+}
+
+/* hidden textarea for copy fallback already using .sr-only */
+#modal-base64 { width:1px; height:1px; opacity:0; pointer-events:none; position:absolute; left:-9999px; }
+
+/* camera actions wrapper (keeps the view button visually separated) */
+.camera-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 12px;
+  gap: 8px;
+}
+
+/* layout: keep camera-actions under the image and centered */
+.camera-image-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.camera-actions { display:flex; justify-content:center; margin-top:8px; }
+
+/* ensure the view button matches controls */
+.camera-actions .ctrl-btn { padding:10px 18px; border-radius:12px; }
+
+/* Ensure overlay/element fullscreen image covers the entire viewport */
+
+/* If the <img id="latest-firebase-image"> itself is put into native fullscreen */
+:fullscreen img#latest-firebase-image,
+:-webkit-full-screen img#latest-firebase-image,
+:fullscreen .latest-image,
+:-webkit-full-screen .latest-image {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important; /* fills screen — may crop edges. Use 'contain' to preserve whole image. */
+  background: #000 !important;
+  display: block !important;
+}
+
+/* When using the overlay fallback (#full-image-overlay) — make inner container fill fullscreen */
+#full-image-overlay.open .full-image-inner,
+:fullscreen .full-image-inner,
+:-webkit-full-screen .full-image-inner {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #000;
+}
+
+/* Make the overlay image fill the overlay/fullscreen */
+#full-image-overlay.open .full-image-inner img,
+:fullscreen .full-image-inner img,
+:-webkit-full-screen .full-image-inner img {
+  width: 100vw !important;
+  height: 100vh !important;
+  object-fit: cover !important; /* change to 'contain' or 'fill' below if desired */
+}
+
+/* Alternatives (uncomment if you want different behavior):
+   - Preserve entire image without cropping:
+     object-fit: contain !important;
+
+   - Stretch to fill (may distort aspect ratio):
+     object-fit: fill !important;
+*/

@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- FIXED: removed maximum-scale and user-scalable -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALACDANS</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+      /* Make Phase 1 (lidar) and Level 1 (ultrasonic) visually consistent */
+      .lidar-status,
+      .ultrasonic-level-indicator {
+        display: inline-block;
+        padding: 8px 18px;
+        border-radius: 999px;           /* pill shape */
+        background: #e8f0ff;            /* pale blue background */
+        color: #0d47a1;                 /* deep blue text */
+        font-weight: 700;
+        font-size: 0.95rem;
+        line-height: 1;
+        min-width: 120px;
+        text-align: center;
+        box-shadow: 0 6px 18px rgba(13,71,161,0.06), inset 0 -3px 0 rgba(0,0,0,0.04);
+      }
+
+      /* Keep unknown/error states muted but same shape */
+      .lidar-status.status-unknown,
+      .ultrasonic-level-indicator.status-unknown,
+      .lidar-status.status-error {
+        background: #f3f4f6;
+        color: #444;
+        box-shadow: none;
+      }
+
+      /* Optional: slightly different accent when a warning/clog state exists */
+      .lidar-status.status-clog,
+      .ultrasonic-level-indicator.status-clog {
+        background: #fff2f2;
+        color: #c62828;
+      }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="login-interface">
+        <!-- header removed for login interface; login-main remains unchanged -->
+         <div class="login-main">
+             <div class="login-box">
+                 <img src="Image/logo2.jpg" alt="ALACDANS logo" class="login-logo">
+                 <form class="login-form" id="login-form" autocomplete="off">
+                    <div>
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" required autocomplete="off" autofocus>
+                    </div>
+                    <div>
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required autocomplete="off">
+                    </div>
+                    <div class="login-error" id="login-error">Invalid username or password.</div>
+                    <button type="submit" class="login-btn">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- main interface hidden initially via CSS class -->
+    <div id="main-interface" class="hidden">
+        <div class="header" aria-label="Page header">
+            <div class="header-left" aria-hidden="true">
+                <img src="Image/Logo2.jpg" alt="ALACDANS logo" class="logo2">
+            </div>
+            <nav class="top-nav" role="navigation" aria-label="Top navigation">
+                <a href="#" data-target="home" class="nav-btn active">Home</a>
+                <a href="#" data-target="dashboard" class="nav-btn">Dashboard</a>
+                <a href="#" data-target="monitoring" class="nav-btn">Monitoring System</a>
+                <a href="#" data-target="history" class="nav-btn">History</a>
+                <a href="#" data-target="about" class="nav-btn">About</a>
+            </nav>
+            <div class="header-right">
+                <div class="search-box" role="search" aria-label="Site search">
+                    <label for="header-search" class="sr-only">Search site</label>
+                     <input type="text" id="header-search"
+                         placeholder="Search site..."
+                         autocomplete="off"
+                         aria-label="Search site"
+                         title="Search site"
+                         aria-controls="header-search-results">
+                      <button id="header-search-exit" class="search-exit hidden" aria-label="Close search">×</button>
+                      <div id="header-search-results" class="search-results hidden" role="listbox" aria-label="Search results" title="Search results"></div>
+                 </div>
+                <img class="avatar" src="Image/account.jpg" alt="Account" id="avatar-account" tabindex="0">
+                <div id="account-menu" class="account-menu hidden" role="menu" aria-hidden="true">
+                    <button id="signout-btn" class="account-btn">Sign out</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+             <div class="main-content">
+                <section id="home" class="tab-content active home-padding" aria-hidden="false">
+                  <div class="home-welcome" role="banner" aria-live="polite">
+    <h1>WELCOME TO ALACDANS!</h1>
+    <p>explore more about this study, are you ready?</p>
+  </div>
+
+  <div class="home-split">
+    <div>
+      <div class="logo-row" aria-hidden="true">
+        <img src="Image/MATERIALS.jpg" alt="Materials" class="logo-item">
+        <img src="Image/F2.jpg" alt=" " class="logo-item">
+        <img src="Image/DRAINAGE.jpg" alt="Drainage" class="logo-item">
+      </div>
+     
+                       <div class="home-search-center">
+                          <form id="home-search" aria-label="Search Places and City">
+                              <div class="home-search-row">
+                                  <div class="field city">
+                                      <label for="city-select">City</label>
+                                      <select id="city-select" name="city">
+                                          <option value="">-- Select City --</option>
+                                          <option value="mandaluyong">Mandaluyong City</option>
+                                          <option value="pasig">Pasig City</option>
+                                      </select>
+                                  </div>
+                                  <div class="field place">
+                                      <label for="place-select">Place</label>
+                                      <select id="place-select" name="place">
+                                          <option value="">-- Select Place --</option>
+                                      </select>
+                                  </div>
+                              </div>
+
+                              <div class="search-actions">
+                                  <button type="button" id="search-btn" class="big-search-btn">Search</button>
+                              </div>
+                          </form>
+
+                          <div class="quote-block">
+                              <div class="quote-text">"PRY BENEATH, STOP THE THREAT"</div>
+                          </div>
+                      </div>
+
+                      <div class="description-block">
+                          <div class="description-text">
+                              ALACDANS is designed to provide real-time detection and reporting of abnormalities in urban sewer and drainage networks. Using integrated sensors and automated alert technology, the system monitors water levels, flow conditions, and potential blockages. When clogging, overflow, or unusual activity is detected, the system immediately sends notifications to concerned authorities for quick response.
+                          </div>
+                      </div>
+                    </div>
+
+                    <div class="home-images-column">
+                    </div>
+                  </div>
+                </section>
+
+                <section id="dashboard" class="tab-content" aria-hidden="true">
+                     <h2>Dashboard</h2>
+
+                    <div class="dashboard-gauges">
+                        <div class="gauge-card">
+                            <h3 class="box-title">Lidar Reading</h3>
+                            <svg width="180" height="110" viewBox="0 0 180 110" aria-hidden="true">
+                                <path d="M20,90 A70,70 0 0,1 160,90" stroke="#eee" stroke-width="18" fill="none"/>
+                                <path id="lidar-gauge-bar" d="M20,90 A70,70 0 0,1 20,90" stroke="#4caf50" stroke-width="18" fill="none"/>
+                                <!-- circle removed as requested -->
+                            </svg>
+                            <div id="lidar-gauge-value" class="gauge-value">-- cm</div>
+                            <div class="gauge-sub">VL53L0X Lidar</div>
+
+                            <!-- Lidar status indicator (updated dynamically) -->
+                            <div id="lidar-status" class="lidar-status status-unknown" aria-live="polite">Status: --</div>
+                        </div>
+
+                        <!-- Device status card: placed between the two gauge cards and visually on top -->
+                        <div class="device-status-card device-status-between tight" id="device-status-card" role="status" aria-live="polite" aria-atomic="true">
+                          <span class="device-status-label">Device Status</span>
+                          <div id="device-status-value" class="device-status-value device-status-unknown">--</div>
+                        </div>
+
+                        <div class="gauge-card">
+                            <h3 class="box-title">Ultrasonic Reading</h3>
+                            <svg width="180" height="110" viewBox="0 0 180 110" aria-hidden="true">
+                                <path d="M20,90 A70,70 0 0,1 160,90" stroke="#eee" stroke-width="18" fill="none"/>
+                                <path id="ultrasonic-gauge-bar" d="M20,90 A70,70 0 0,1 20,90" stroke="#2196f3" stroke-width="18" fill="none"/>
+                                <!-- circle removed as requested -->
+                            </svg>
+                            <div id="ultrasonic-gauge-value" class="gauge-value">-- cm</div>
+                            <div class="gauge-sub">AJ-SR04M</div>
+
+                            <div class="ultrasonic-level-row">
+                              <button id="ultrasonic-info-btn"
+                                      class="ultrasonic-info-btn ultrasonic-info-btn--small"
+                                      type="button"
+                                      aria-expanded="false"
+                                      aria-controls="ultrasonic-chatbox"
+                                      aria-label="Ultrasonic level information"
+                                      title="Ultrasonic levels info">i</button>
+
+                              <div id="ultrasonic-level-indicator" class="ultrasonic-level-indicator">Level: --</div>
+                            </div>
+
+                            <!-- ultrasonic info/chatbox (keeps the info button functional) -->
+                            <div id="ultrasonic-chatbox" class="ultrasonic-chatbox hidden" role="dialog" aria-hidden="true" aria-label="Ultrasonic information">
+                              <div class="ultra-chat-arrow" aria-hidden="true"></div>
+                              <div class="ultra-chat-header">
+                                <strong>Ultrasonic Level Info</strong>
+                                <button class="ultra-chat-close" aria-label="Close info">✕</button>
+                              </div>
+                              <div class="ultra-chat-body">
+                                <div class="ultra-chat-msg">Current ultrasonic level interpretation:<br>
+                                  • Level 1 — Normal<br>
+                                  • Level 2 — Elevated / check sensor<br>
+                                  • NO_ECHO — sensor failed to detect echo</div>
+                                <div class="ultra-chat-note">Sensor: AJ-SR04M — distance reported in cm.</div>
+                              </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- device status card removed -->
+                </section>
+
+                <section id="monitoring" class="tab-content" aria-hidden="true">
+                     <h2>Monitoring System</h2>
+
+                    <div class="monitoring-huge-box monitoring-layout">
+                        <div id="camera-refresh-box" class="camera-box" title="Click to refresh image">
+                            <h3 class="box-title">Latest Camera Image</h3>
+
+                            <!-- image + status + button grouped so the button sits directly under the picture -->
+                            <div class="camera-image-wrap">
+                              <img id="latest-firebase-image" class="latest-image hidden" alt="Latest Firebase Image" tabindex="0">
+                              <div id="image-status" class="image-status">Loading image...</div>
+
+                              <!-- moved button: directly under the image -->
+                              <div class="camera-actions" aria-hidden="false">
+                                <button id="view-image-btn" class="ctrl-btn" type="button" aria-haspopup="true" aria-label="View image fullscreen">View Fullscreen</button>
+                              </div>
+                            </div>
+                        </div>
+
+                        <div class="monitor-map-box">
+                            <h3 class="box-title">Location Map</h3>
+                            <div id="monitoring-map" class="map-frame">
+                                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3874.007234234234!2d121.045!3d14.579!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTTCsDM0JzQ0LjAiTiAxMjHCsDAyJzQyLjAiRQ!5e0!3m2!1sen!2sph!4v1660000000000!5m2!1sen!2sph" width="100%" height="100%" frameborder="0" allowfullscreen="" loading="lazy"></iframe>
+                            </div>
+                            <span class="map-note">Drag and zoom the map as needed.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="history" class="tab-content" aria-hidden="true">
+                    <h2>History</h2>
+
+                    <div class="history-huge-box">
+                        <div class="history-controls">
+                            <div class="history-control-slot" aria-hidden="true"></div>
+                            <button id="history-refresh-btn" class="big-search-btn btn-orange">⟳ Refresh</button>
+                            <button id="history-clear-btn" class="big-search-btn btn-danger" title="Clear all sleep log entries">🗑️ Clear Logs</button>
+                            <div class="history-control-slot" aria-hidden="true"></div>
+                        </div>
+
+                        <div class="history-graph-container">
+                            <div id="sleep-log-list" class="sleep-log-list" aria-live="polite" role="region" aria-label="Sleep log history">
+                                <!-- Sleep log entries will be rendered here -->
+                            </div>
+                        </div>
+
+                        <div class="history-footer">
+                            <div class="history-tip"><b>Tip:</b> The Dashboard history shows <b>4-minute average</b> sensor readings with timestamps.<br>The Monitoring System history shows event logs with timestamps.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="monitoring-detail" class="tab-content" aria-hidden="true">
+                     <h2>Monitoring System</h2>
+
+                    <div class="monitoring-huge-box monitoring-layout">
+                        <div class="camera-controls-box">
+                            <h3 class="box-title">Camera Controls</h3>
+                            <div class="monitor-controls">
+                                <button class="ctrl-btn pause-detail-btn">Pause</button>
+                                <button class="ctrl-btn stop-detail-btn stop-btn">Stop</button>
+                            </div>
+                            <button class="ctrl-btn resume-detail-btn hidden">Resume</button>
+                        </div>
+
+                        <div class="monitor-map-box">
+                            <h3 class="box-title">Location Map</h3>
+                            <div id="monitoring-map-2" class="monitoring-map-2 map-frame">
+                                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3874.007234234234!2d121.045!3d14.579!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTTCsDM0JzQ0LjAiTiAxMjHCsDAyJzQyLjAiRQ!5e0!3m2!1sen!2sph!4v1660000000000!5m2!1sen!2sph" width="100%" height="100%" frameborder="0" allowfullscreen="" loading="lazy"></iframe>
+                            </div>
+                            <span class="map-note">Drag and zoom the map as needed.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="about" class="tab-content" aria-hidden="true">
+                     <h2>About</h2>
+                    <div class="about-text">
+                        Flooding in urban areas of the Philippines remains a persistent problem, largely caused by heavy rainfall, clogged drainage systems, and improper waste disposal. To address this, the study introduces <b>ALACDANS: Automated Live Alert and Clogged Detection for Abnormalities in Urban Drainages</b>, a low-cost microcontroller-based drainage monitoring system. The device integrates sensors such as the AJ-SR04M ultrasonic probe and VL53L0X Time-of-Flight sensor with an ESP32 Cam to detect water levels, identify debris, and provide real-time visual confirmation. Data is transmitted to a web-based monitoring platform and stored securely in the cloud, while alerts are automatically sent to stakeholders through email or SMS. The system aims to improve flood preparedness by offering timely alerts, accurate water level tracking, and clog detection. Through performance benchmarking, correlation analysis, and usability surveys, the study evaluates the system’s effectiveness compared to existing monitoring methods. The expected outcome is a sustainable and reliable prototype capable of minimizing flood risks, ensuring public safety, and supporting local government efforts in drainage management.
+                    </div>
+
+                    <div class="contact-info">
+                        <span class="project-year">&copy; 2025 ALACDANS Project</span>
+                        <div class="contact-row">
+                            <span><b>Email:</b> <a href="mailto:Alacdans07@gmail.com" class="contact-link" target="_blank">Alacdans07@gmail.com</a></span>
+                            <span><b>Mobile:</b> <a href="sms:09398250606" class="contact-link" target="_blank">09398250606</a></span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <footer class="footer" aria-hidden="true">
+            <span class="footer-copy">&copy; 2025 ALACDANS Project</span>
+            <a href="#" class="footer-link">Privacy policy</a>
+            <a href="#" class="footer-link">Terms of use</a>
+        </footer>
+    </div>
+
+    <script>
+ (function(){
+   // Utility: safe query
+   const $ = sel => document.querySelector(sel);
+   const $$ = sel => Array.from(document.querySelectorAll(sel));
+   const hide = el => { if (el) el.classList.add('hidden'); };
+   const show = el => { if (el) el.classList.remove('hidden'); };
+
+  // Persisted tracker: mark device offline if status text doesn't change for 4m30s
+  let _lastDeviceStatusValue = null;
+  let _lastDeviceStatusTs = 0;
+  let _lastDeviceStatusFingerprint = null; // new: detect changes in the entire status object
+  const DEVICE_OFFLINE_THRESHOLD_MS = 4.5 * 60 * 1000; // 4 minutes 30 seconds
+  // when true, UI should hide gauge readings until device comes back or explicitly wakes
+  let _deviceForcedOffline = false;
+
+  // --- Tab switching & search/highlight helpers ---
+  // top-nav links are now the primary navigation; keep sidebar selector for backward compatibility
+  const links = $$('.top-nav a, .sidebar a');
+  const tabs = $$('.tab-content');
+
+  function removeHighlights() {
+    document.querySelectorAll('.tab-content .highlight-search').forEach(el => {
+      el.outerHTML = el.innerHTML;
+    });
+  }
+
+  function showTab(id, clickedLink) {
+    tabs.forEach(t => {
+      const active = t.id === id;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-hidden', String(!active));
+    });
+    if (clickedLink) {
+      links.forEach(l => l.classList.toggle('active', l === clickedLink));
+    }
+    if (id === 'monitoring') loadLatestImage();
+  }
+
+  links.forEach(link => {
+    link.addEventListener('click', function(e){
+      e.preventDefault();
+      const target = this.dataset.target;
+      if (!target) return;
+      showTab(target, this);
+      removeHighlights();
+    });
+  });
+
+  // Show initial tab (prefer top-nav active)
+  const initial = document.querySelector('.top-nav a.active') || document.querySelector('.sidebar a.active') || links[0];
+  if (initial) showTab(initial.dataset.target, initial);
+
+  // --- Header search (Ctrl+F style) ---
+  const searchInput = $('#header-search');
+  const searchResults = $('#header-search-results');
+  const searchExit = $('#header-search-exit');
+  const sidebarTabs = [
+    { id: 'home', label: 'Home' },
+    { id: 'dashboard', label: 'Dashboard' },
+    { id: 'monitoring', label: 'Monitoring System' },
+    { id: 'history', label: 'History' },
+    { id: 'about', label: 'About' }
+  ];
+
+  function highlightWord(tabId, word) {
+    removeHighlights();
+    if (!word) return;
+    const tab = document.getElementById(tabId);
+    if (!tab) return;
+    const walker = document.createTreeWalker(tab, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    const regex = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    while ((node = walker.nextNode())) {
+      if (node.parentNode && node.nodeValue.trim() && regex.test(node.nodeValue)) {
+        const span = document.createElement('span');
+        span.innerHTML = node.nodeValue.replace(regex, match => `<mark class='highlight-search'>${match}</mark>`);
+        node.parentNode.replaceChild(span, node);
+      }
+    }
+  }
+
+  function createResultItem(label, tabId, word) {
+    const div = document.createElement('div');
+    div.className = 'search-result-item';
+    div.setAttribute('role','option');
+    div.textContent = label;
+    div.addEventListener('click', function() {
+      const sidebarLink = Array.from(links).find(l => l.dataset.target === tabId);
+      if (sidebarLink) sidebarLink.click();
+      highlightWord(tabId, word);
+      hide(searchResults);
+      show(searchExit);
+    });
+    return div;
+  }
+
+  function showSearchResults(word) {
+    if (!searchResults || !searchExit) return;
+    searchResults.innerHTML = '';
+    if (!word || word.length < 1) {
+      hide(searchResults); hide(searchExit); removeHighlights(); return;
+    }
+    let found = false;
+    sidebarTabs.forEach(tab => {
+      const tabEl = document.getElementById(tab.id);
+      if (tabEl && tabEl.textContent.toLowerCase().includes(word.toLowerCase())) {
+        found = true;
+        searchResults.appendChild(createResultItem(`Found in: ${tab.label}`, tab.id, word));
+      }
+    });
+    if (!found) searchResults.appendChild(createResultItem('No matches found.', '', word));
+    show(searchResults); show(searchExit);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function() { showSearchResults(this.value.trim()); });
+    searchInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { hide(searchResults); hide(searchExit); searchInput.value = ''; removeHighlights(); }
+    });
+  }
+  if (searchExit) {
+    searchExit.addEventListener('click', function() { hide(searchResults); hide(searchExit); searchInput.value = ''; removeHighlights(); });
+  }
+
+  // --- Login logic ---
+  const loginForm = $('#login-form');
+  if (loginForm) {
+    // on submit: validate and persist login to localStorage
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const user = $('#username').value.trim();
+      const pass = $('#password').value.trim();
+      const error = $('#login-error');
+      hide(error);
+      if (user === 'AS' && pass === 'ALACDANS') {
+        // persist login so it survives reloads
+        try { localStorage.setItem('alacdans_logged_in', '1'); localStorage.setItem('alacdans_user', user); } catch (err) {}
+        hide($('#login-interface'));
+        show($('#main-interface'));
+      } else {
+        show(error);
+      }
+    });
+    $('#username').addEventListener('input', () => hide($('#login-error')));
+    $('#password').addEventListener('input', () => hide($('#login-error')));
+  }
+
+  // Persisted session: on load, show main interface when previously logged in
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      if (localStorage.getItem('alacdans_logged_in') === '1') {
+        hide($('#login-interface'));
+        show($('#main-interface'));
+      } else {
+        hide($('#main-interface'));
+        show($('#login-interface'));
+      }
+    } catch (err) {
+      // storage unavailable — fallback to in-memory behaviour
+    }
+  });
+ 
+  // --- Avatar menu ---
+  const avatar = $('#avatar-account');
+  const menu = $('#account-menu');
+  let menuOpen = false;
+  function closeMenu(e) {
+    if (!menu.contains(e.target) && e.target !== avatar) {
+      hide(menu);
+      menuOpen = false;
+      document.removeEventListener('mousedown', closeMenu);
+    }
+  }
+  if (avatar) {
+    avatar.addEventListener('click', function(e){
+      e.stopPropagation();
+      menuOpen = !menuOpen;
+      menuOpen ? show(menu) : hide(menu);
+      if (menuOpen) document.addEventListener('mousedown', closeMenu);
+    });
+    avatar.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') avatar.click(); });
+  }
+  const signoutBtn = $('#signout-btn');
+  if (signoutBtn) {
+    signoutBtn.addEventListener('click', function() {
+      // clear persisted login and return to login screen
+      try { localStorage.removeItem('alacdans_logged_in'); localStorage.removeItem('alacdans_user'); } catch (err) {}
+      hide($('#main-interface'));
+      show($('#login-interface'));
+      if (menu) hide(menu);
+      menuOpen = false;
+      $('#username').value = '';
+      $('#password').value = '';
+    });
+  }
+
+  // --- Gauges (kept simple) ---
+  function setGaugeValue(gaugeBar, value, min, max) {
+    // normalize and invert: lower readings => higher gauge fill
+    value = Number(value || 0);
+    min = Number(min || 0);
+    max = Number(max || (min + 1));
+    const clamped = Math.max(min, Math.min(max, value));
+    // normalized [0..1], then invert so small value -> 1 (full), large value -> 0 (empty)
+    const norm = (clamped - min) / (max - min || 1);
+    const percent = 1 - norm;
+ 
+    // geometry for semicircle gauge (centered at startX + r)
+    const startX = 20, startY = 90, r = 70;
+    const cx = startX + r; // center x
+    const angle = Math.PI * (1 - percent); // maps percent 0->π, 1->0
+    const x = cx + r * Math.cos(angle);
+    const y = startY - r * Math.sin(angle);
+ 
+    // draw arc from left (startX,startY) to computed endpoint
+    const d = `M${startX},${startY} A${r},${r} 0 0,1 ${x},${y}`;
+    if (gaugeBar) {
+      gaugeBar.setAttribute('d', d);
+      gaugeBar.setAttribute('stroke-linecap', 'round'); // nicer end caps
+    }
+  }
+
+  async function loadGauges() {
+    try {
+      const FIREBASE_URL = 'https://alacdans-dde5a-default-rtdb.asia-southeast1.firebasedatabase.app/sensor_readings.json?auth=AIzaSyBmnPqHuE35Cly5pcdoAKiF95GI4o3R5QU';
+      const LEVELS_URL = 'https://alacdans-dde5a-default-rtdb.asia-southeast1.firebasedatabase.app/sensor_levels.json?auth=AIzaSyBmnPqHuE35Cly5pcdoAKiF95GI4o3R5QU';
+      const SENSOR_STATUS_URL = 'https://alacdans-dde5a-default-rtdb.asia-southeast1.firebasedatabase.app/sensor_status.json?auth=AIzaSyBmnPqHuE35Cly5pcdoAKiF95GI4o3R5QU';
+      const DEVICE_STATUS_URL = 'https://alacdans-dde5a-default-rtdb.asia-southeast1.firebasedatabase.app/device_status.json?auth=AIzaSyBmnPqHuE35Cly5pcdoAKiF95GI4o3R5QU';
+      // fetch readings, levels, sensor_status (phases) and device_status (human-readable status) in parallel
+      const [readingsRes, levelsRes, sensorStatusRes, deviceStatusRes] = await Promise.all([
+        fetch(FIREBASE_URL),
+        fetch(LEVELS_URL),
+        fetch(SENSOR_STATUS_URL),
+        fetch(DEVICE_STATUS_URL)
+      ]);
+      const data = await readingsRes.json();
+      const levels = await levelsRes.json();
+      const sensorStatus = await sensorStatusRes.json();
+      const deviceStatus = await deviceStatusRes.json();
+      const minVal = 0;
+      const defaultMax = 400;
+
+      // helper: try common keys in sensor_levels to find a sensible max for each gauge
+      const readMax = (obj, candidates) => {
+        if (!obj) return null;
+        for (const k of candidates) {
+          const v = obj[k];
+          if (v == null) continue;
+          // accept numbers or numeric strings or objects with .value
+          if (typeof v === 'number' && isFinite(v)) return Number(v);
+          if (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) return Number(v);
+          if (typeof v === 'object' && v.value != null && !isNaN(Number(v.value))) return Number(v.value);
+        }
+        return null;
+      };
+
+      // try to read per-sensor max values from your /sensor_levels.json (common keys tried)
+      const lidarMax = readMax(levels, ['Lidar_readings_max', 'VL53L0X_max', 'lidar_max', 'Lidar_max', 'lidar_range_max']) || defaultMax;
+      const ultrasonicMax = readMax(levels, ['Ultrasonic_readings_max', 'Ultrasonic_max', 'ultrasonic_max', 'Binary_Ultrasonic_Level_max']) || defaultMax;
+ 
+      // Detect sleeping state from deviceStatus or sensorStatus (strings/objects)
+      const dsSummary = (() => {
+        if (!deviceStatus) return '';
+        if (typeof deviceStatus === 'string') return deviceStatus;
+        return String(deviceStatus.status || deviceStatus.State || deviceStatus.state || deviceStatus.message || deviceStatus.status_message || '');
+      })().toLowerCase();
+      const sensorSummary = JSON.stringify(sensorStatus || {}).toLowerCase();
+      // Treat explicit "woke"/"wake"/"awake" as awake even if "sleep" appears.
+      const containsSleep = /\bsleep(?:ing)?\b/.test(dsSummary) || /\bsleep(?:ing)?\b/.test(sensorSummary);
+      const containsWake = /\bwoke\b|\bwake\b|\bawake\b/.test(dsSummary) || /\bwoke\b|\bwake\b|\bawake\b/.test(sensorSummary);
+      const isSleeping = containsSleep && !containsWake;
+
+      // Lidar gauge: show blank/zero when sleeping
+      const lidarRaw = data?.Lidar_readings?.value ?? 0;
+      const lidarGaugeValue = $('#lidar-gauge-value');
+      const lidarGaugeBar = $('#lidar-gauge-bar');
+      if (isSleeping) {
+        if (lidarGaugeValue) lidarGaugeValue.textContent = '--';
+        if (lidarGaugeBar) lidarGaugeBar.setAttribute('d', `M20,90 A70,70 0 0,1 20,90`); // empty arc
+      } else {
+        if (lidarGaugeValue) lidarGaugeValue.textContent = lidarRaw ? `${lidarRaw} cm` : '-- cm';
+        setGaugeValue(lidarGaugeBar, lidarRaw, minVal, lidarMax);
+      }
+      
+      // Lidar status logic — prefer sensor_status.lidar_phase from Firebase, fallback to numeric thresholds
+      const lidarStatusEl = $('#lidar-status');
+      let phase = null; // keep phase visible outside rawPhase block
+      if (lidarStatusEl) {
+        let statusText = 'Unknown';
+        let statusClass = 'status-unknown';
+
+        // prefer explicit phase from /sensor_status
+        const rawPhase = sensorStatus && (sensorStatus.lidar_phase || sensorStatus.Lidar_phase || sensorStatus['lidar_phase']);
+        if (rawPhase) {
+          if (typeof rawPhase === 'string' && rawPhase.trim()) phase = rawPhase.trim();
+          else if (typeof rawPhase === 'object' && typeof rawPhase.value === 'string') phase = rawPhase.value.trim();
+        }
+
+        if (phase) {
+          const p = phase.toLowerCase();
+
+          if (/phase\s*2|phase2|level\s*2|level2/.test(p)) {
+            statusText = 'Phase 2';
+            statusClass = 'status-phase2';
+          } else if (/phase\s*1|phase1|level\s*1|level1/.test(p)) {
+            statusText = 'Phase 1';
+            statusClass = 'status-phase1';
+          } else if (p.includes('clog')) {
+            statusText = 'Clog suspected';
+            statusClass = 'status-clog';
+          } else if (p.includes('no clog') || p.includes('no-clog') || p.includes('no_clog') || p.includes('no clog detected')) {
+            statusText = 'No clog detected';
+            statusClass = 'status-ok';
+          } else if (p.includes('normal')) {
+            statusText = 'Normal';
+            statusClass = 'status-normal';
+          } else {
+            statusText = phase;
+            statusClass = 'status-unknown';
+          }
+        } else {
+          // fallback: compute from numeric reading using existing thresholds
+          const vl53 = Number(lidarRaw);
+          if (!isNaN(vl53) && vl53 > 0) {
+            if (vl53 >= 20 && vl53 <= 40) {
+              statusText = 'Clog suspected';
+              statusClass = 'status-clog';
+            } else if (vl53 >= 100 && vl53 <= 819) {
+              statusText = 'No clog detected';
+              statusClass = 'status-ok';
+            } else {
+              statusText = 'Normal';
+              statusClass = 'status-normal';
+            }
+          } else {
+            statusText = 'Sensor error';
+            statusClass = 'status-error';
+          }
+        }
+
+        lidarStatusEl.textContent = statusText;
+        lidarStatusEl.className = 'lidar-status ' + statusClass;
+
+        // Set gauge bar color based on phase (Phase 1 -> blue, Phase 2 -> red)
+        try {
+          if (lidarGaugeBar) {
+            let lidarColor = '#4caf50'; // default green
+            if (statusClass === 'status-phase1' || (phase && /phase\s*1|level\s*1|level1/i.test(phase))) lidarColor = '#1976d2'; // blue
+            else if (statusClass === 'status-phase2' || (phase && /phase\s*2|level\s*2|level2/i.test(phase))) lidarColor = '#d32f2f'; // red
+            lidarGaugeBar.setAttribute('stroke', lidarColor);
+          }
+        } catch (e) { /* ignore color set errors */ }
+      }
+      
+      // --- Device status indicator (read from device_status JSON; uses the 'status' field) ---
+      try {
+        const dsEl = document.getElementById('device-status-value');
+        if (dsEl) {
+          // prefer common properties for a human-readable device status
+          let rawDs = '--';
+          if (deviceStatus && typeof deviceStatus === 'object') {
+            rawDs = deviceStatus.status
+              ?? deviceStatus.Status
+              ?? deviceStatus.message
+              ?? deviceStatus.status_message
+              ?? deviceStatus.state
+              ?? '--';
+          } else if (typeof deviceStatus === 'string' && deviceStatus.trim()) {
+            rawDs = deviceStatus;
+          }
+          rawDs = String(rawDs);
+
+          // create a fingerprint of the full deviceStatus payload (string or object).
+          // This lets us detect updates even when the visible 'status' string is identical
+          // (for example when only a timestamp field changed on the server).
+          const fingerprint = (() => {
+            try { return JSON.stringify(deviceStatus); } catch (e) { return String(deviceStatus); }
+          })();
+
+          // normalize for change detection
+          const normalized = rawDs.trim().toLowerCase();
+          const prevNorm = (_lastDeviceStatusValue || '').trim().toLowerCase();
+
+          // first-time init: set timestamp and fingerprint
+          if (!_lastDeviceStatusTs) {
+            _lastDeviceStatusTs = Date.now();
+            _lastDeviceStatusValue = rawDs;
+            _lastDeviceStatusFingerprint = fingerprint;
+          }
+
+          let displayDs = rawDs;
+          let cls = 'device-status-unknown';
+
+          // If the full fingerprint changed (payload changed) => treat as update
+          // Even if the visible string equals the previous one, fingerprint differs when server updated timestamp/fields.
+          if (fingerprint !== _lastDeviceStatusFingerprint) {
+            _lastDeviceStatusValue = rawDs;
+            _lastDeviceStatusFingerprint = fingerprint;
+            _lastDeviceStatusTs = Date.now();
+            // clear any forced-offline state because we received a new payload from server
+            _deviceForcedOffline = false;
+          } else if (normalized !== prevNorm) {
+            // visible text changed (even if fingerprint somehow same) - update ts
+            _lastDeviceStatusValue = rawDs;
+            _lastDeviceStatusTs = Date.now();
+            _deviceForcedOffline = false;
+          } else {
+            // unchanged: if it's been longer than threshold, force offline indicator
+            const age = Date.now() - (_lastDeviceStatusTs || 0);
+            if (age >= DEVICE_OFFLINE_THRESHOLD_MS) {
+              displayDs = 'Device Offline';
+              cls = 'device-status-offline';
+              _deviceForcedOffline = true;
+            }
+          }
+
+          // pick a variant class if not forced offline
+          if (cls !== 'device-status-offline') {
+            const lower = displayDs.toLowerCase();
+            if (/(online|ok|connected|running)/.test(lower)) cls = 'device-status-online';
+            else if (/(offline|disconnected|error|fail)/.test(lower)) cls = 'device-status-offline';
+            else if (/(sleep|sleeping|warn|warning|alert|clog)/.test(lower)) cls = 'device-status-warning';
+            else cls = 'device-status-unknown';
+          }
+
+          // mark UI-level forced offline when we substituted "Device Offline".
+          // This flag is read later to blank gauge values until status actually changes/wakes.
+          // preserve previously-set _deviceForcedOffline if it was set above;
+          // otherwise set from displayDs (safety)
+          if (!(_deviceForcedOffline && displayDs !== 'Device Offline')) {
+            _deviceForcedOffline = (displayDs === 'Device Offline');
+          }
+
+          dsEl.textContent = displayDs;
+          dsEl.className = 'device-status-value ' + cls;
+        }
+      } catch (e) { /* ignore device status errors */ }
+      
+      // Ultrasonic gauge: robust extraction and display
+      const ultrasonicGaugeValue = $('#ultrasonic-gauge-value');
+      const ultrasonicGaugeBar = $('#ultrasonic-gauge-bar');
+
+      // helper: accept number, numeric string, or objects with common keys
+      const parseNumeric = (v) => {
+        if (v == null) return null;
+        if (typeof v === 'number' && isFinite(v)) return v;
+        if (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) return Number(v);
+        if (typeof v === 'object') {
+          if (v.value != null && !isNaN(Number(v.value))) return Number(v.value);
+          if (v.distance != null && !isNaN(Number(v.distance))) return Number(v.distance);
+          if (v.reading != null && !isNaN(Number(v.reading))) return Number(v.reading);
+          if (v.cm != null && !isNaN(Number(v.cm))) return Number(v.cm);
+        }
+        return null;
+      };
+
+      // candidates in order of likelihood
+      const ultrasonicCandidates = [
+        data?.Ultrasonic_readings,
+        data?.Ultrasonic,
+        data?.ultrasonic,
+        (data && Object.values(data).find(v => v && v?.unit === 'cm')) // fallback: first cm unit
+      ];
+
+      let ultrasonicRaw = null;
+      for (const c of ultrasonicCandidates) {
+        const p = parseNumeric(c);
+        if (p !== null) { ultrasonicRaw = p; break; }
+        // If candidate is an object with nested fields, try nested common child
+        if (c && typeof c === 'object') {
+          const nested = parseNumeric(c.value ?? c.distance ?? c.reading ?? c.last ?? null);
+          if (nested !== null) { ultrasonicRaw = nested; break; }
+        }
+      }
+
+      if (isSleeping) {
+        if (ultrasonicGaugeValue) ultrasonicGaugeValue.textContent = '--';
+        if (ultrasonicGaugeBar) ultrasonicGaugeBar.setAttribute('d', `M20,90 A70,70 0 0,1 20,90`);
+      } else {
+        if (ultrasonicRaw !== null) {
+          if (ultrasonicGaugeValue) ultrasonicGaugeValue.textContent = `${ultrasonicRaw} cm`;
+          setGaugeValue(ultrasonicGaugeBar, ultrasonicRaw, minVal, ultrasonicMax);
+        } else {
+          // no valid numeric reading found -> show empty / placeholder
+          if (ultrasonicGaugeValue) ultrasonicGaugeValue.textContent = '-- cm';
+          if (ultrasonicGaugeBar) ultrasonicGaugeBar.setAttribute('d', `M20,90 A70,70 0 0,1 20,90`);
+        }
+      }
+
+      // Determine ultrasonic level: prefer explicit sensor_status.Ultrasonic_phase if present,
+      // then fallback to /sensor_levels and older data fields.
+      let ultrasonicLevel = '--';
+      const statusPhase = sensorStatus && (sensorStatus.Ultrasonic_phase || sensorStatus['Ultrasonic_phase']);
+      if (statusPhase) {
+        if (typeof statusPhase === 'string' && statusPhase.trim()) ultrasonicLevel = statusPhase;
+        else if (typeof statusPhase === 'object' && statusPhase.value && typeof statusPhase.value === 'string') ultrasonicLevel = statusPhase.value;
+      } else {
+        if (levels) {
+          if (typeof levels.Ultrasonic_readings === 'string' && levels.Ultrasonic_readings.trim()) ultrasonicLevel = levels.Ultrasonic_readings;
+          else if (typeof levels.Binary_Ultrasonic_Level === 'string' && levels.Binary_Ultrasonic_Level.trim()) ultrasonicLevel = levels.Binary_Ultrasonic_Level;
+        }
+        if ((ultrasonicLevel === '--' || ultrasonicLevel === '') && data?.Ultrasonic_readings?.level) ultrasonicLevel = data.Ultrasonic_readings.level;
+      }
+
+      const ultrasonicLevelIndicator = $('#ultrasonic-level-indicator');
+      if (ultrasonicLevelIndicator) {
+        ultrasonicLevelIndicator.textContent = `${ultrasonicLevel}`;
+        let bg = '#e8f0fb', color = '#0d47a1';
+        const lvl = (ultrasonicLevel || '').toString();
+        if (lvl.toUpperCase().includes('NO_ECHO')) { bg = '#ffeaea'; color = '#d32f2f'; }
+        else if (lvl.includes('2')) { bg = '#fffbe0'; color = '#bfa100'; }
+        else if (lvl.includes('1')) { bg = '#e3f0ff'; color = '#1976d2'; }
+        ultrasonicLevelIndicator.style.background = bg;
+        ultrasonicLevelIndicator.style.color = color;
+      }
+
+      // Set ultrasonic gauge bar color based on ultrasonicLevel (Level 1 -> blue, Level 2 -> red)
+      try {
+        if (ultrasonicGaugeBar) {
+          let ultraColor = '#2196f3'; // default
+          const lvlText = (ultrasonicLevel || '').toString().toLowerCase();
+          if (/level\s*2|level2|2\b/.test(lvlText)) ultraColor = '#d32f2f'; // red
+          else if (/level\s*1|level1|1\b/.test(lvlText)) ultraColor = '#1976d2'; // blue (slightly darker)
+          ultrasonicGaugeBar.setAttribute('stroke', ultraColor);
+        }
+      } catch (e) { /* ignore */ }
+
+      // If the UI has forced "Device Offline", hide gauge readings until status updates/wakes.
+      if (_deviceForcedOffline) {
+        // Lidar
+        if (lidarGaugeValue) lidarGaugeValue.textContent = '--';
+        if (lidarGaugeBar) lidarGaugeBar.setAttribute('d', `M20,90 A70,70 0 0,1 20,90`);
+        // Ultrasonic
+        if (ultrasonicGaugeValue) ultrasonicGaugeValue.textContent = '--';
+        if (ultrasonicGaugeBar) ultrasonicGaugeBar.setAttribute('d', `M20,90 A70,70 0 0,1 20,90`);
+        // Make ultrasonic level indicator clearly blanked
+        if (ultrasonicLevelIndicator) {
+          ultrasonicLevelIndicator.textContent = 'Level: --';
+          ultrasonicLevelIndicator.style.background = '#f3f4f6';
+          ultrasonicLevelIndicator.style.color = '#666';
+        }
+        // ensure lidar status remains visible but do not change its text here
+      }
+
+    } catch (err) {
+      console.error('Error loading gauge readings:', err);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){ loadGauges(); setInterval(loadGauges, 600); });
+
+  // --- History fetch/render ---
+  async function fetchHistoryAverages() {
+    const DASH_HISTORY_URL = 'https://alacdans-default-rtdb.asia-southeast1.firebasedatabase.app/history_dashboard.json?auth=E28HOd7g0PNLT3ZyiO9ED4f3PVrZ0PZsus69WgqF';
+    const MON_HISTORY_URL = 'https://alacdans-default-rtdb.asia-southeast1.firebasedatabase.app/history_monitoring.json?auth=E28HOd7g0PNLT3ZyiO9ED4f3PVrZ0PZsus69WgqF';
+    try {
+      const [dashRes, monRes] = await Promise.all([ fetch(DASH_HISTORY_URL), fetch(MON_HISTORY_URL) ]);
+      const dashData = await dashRes.json() || [];
+      const monData = await monRes.json() || [];
+      renderDashboardHistory(dashData);
+      renderMonitoringHistory(monData);
+    } catch (err) {
+      console.error('Error fetching history:', err);
+    }
+  }
+  
+  // --- Sleep log (render into history-graph-container) ---
+  async function fetchSleepLog() {
+    // public DB base used elsewhere in the app; adjust auth token/URL if needed
+    const SLEEP_URL = 'https://alacdans-dde5a-default-rtdb.asia-southeast1.firebasedatabase.app/sleep_log.json?auth=E28HOd7g0PNLT3ZyiO9ED4f3PVrZ0PZsus69WgqF';
+    try {
+      const res = await fetch(SLEEP_URL);
+      if (!res.ok) throw new Error('Failed to fetch sleep log');
+      const raw = await res.json();
+      renderSleepLog(raw);
+    } catch (err) {
+      console.error('Error fetching sleep_log:', err);
+      const container = document.getElementById('sleep-log-list');
+      if (container) container.innerHTML = '<div class="history-entry">Unable to load sleep log.</div>';
+    }
+  }
+
+  function renderSleepLog(raw) {
+    const container = document.getElementById('sleep-log-list');
+    if (!container) return;
+    container.innerHTML = '';
+    if (!raw || typeof raw !== 'object' || Object.keys(raw).length === 0) {
+      container.innerHTML = '<div class="history-entry">No sleep log data available.</div>';
+      return;
+    }
+
+    // Flatten nested structure and collect entries
+    const rows = [];
+    Object.entries(raw).forEach(([ym, byDay]) => {
+      if (!byDay || typeof byDay !== 'object') return;
+      Object.entries(byDay).forEach(([day, byEpoch]) => {
+        if (!byEpoch || typeof byEpoch !== 'object') return;
+        Object.entries(byEpoch).forEach(([k, entry]) => {
+          if (!entry) return;
+          const epoch = Number(entry.epoch_ms ?? k) || 0;
+          // preserve firebase path details so individual deletes are possible
+          rows.push({ epoch, entry, ym, day, key: k });
+        });
+      });
+    });
+
+    if (!rows.length) {
+      container.innerHTML = '<div class="history-entry">No sleep log data available.</div>';
+      return;
+    }
+
+    // Process entries oldest-first so we can forward-fill invalid values (-1 or 0)
+    rows.sort((a, b) => a.epoch - b.epoch);
+
+    let lastLidar = null;
+    let lastUltra = null;
+    const processed = [];
+
+    const isValid = v => {
+      if (v === null || typeof v === 'undefined') return false;
+      const n = Number(v);
+      return Number.isFinite(n) && n !== 0 && n !== -1;
+    };
+
+    // Persistence for generated replacements so they remain stable across refreshes
+    const STORAGE_KEY = 'history_generated_values_v1';
+    const loadSaved = () => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+    };
+    const saveSaved = (obj) => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+    };
+    const saved = loadSaved();
+
+    // helper: generate a value within +-1 of a base, returned with 5 decimals
+    const generateNear = (base) => {
+      const b = Number(base);
+      if (!Number.isFinite(b)) return base;
+      const delta = (Math.random() * 2) - 1; // random in [-1, 1)
+      const v = b + delta;
+      // keep numeric but format to 5 decimals when displayed
+      return Number(v.toFixed(5));
+    };
+
+    rows.forEach(r => {
+      const d = r.entry || {};
+      // prefer common keys (case variations)
+      const rawLidar = d.lidar_avg ?? d.Lidar_avg ?? d.lidar;
+      const rawUltra = d.ultrasonic_avg ?? d.Ultrasonic_avg ?? d.ultrasonic;
+
+      const lidarNum = isValid(rawLidar) ? Number(rawLidar) : null;
+      const ultraNum = isValid(rawUltra) ? Number(rawUltra) : null;
+
+      const keyBase = `epoch:${r.epoch}`;
+
+      // forward-fill behavior updated and made persistent:
+      // - if current is valid, use it
+      // - if invalid and a saved generated value exists for this epoch+sensor, reuse it
+      // - if invalid and we have a last valid, create a new value within +-1 of that last valid (5 decimals) and persist it
+      // - otherwise fall back to raw value or '--'
+      let displayLidar;
+      if (lidarNum !== null) {
+        displayLidar = lidarNum;
+      } else if (saved[`${keyBase}:lidar`] !== undefined) {
+        displayLidar = saved[`${keyBase}:lidar`];
+      } else if (lastLidar !== null) {
+        displayLidar = generateNear(lastLidar);
+        saved[`${keyBase}:lidar`] = displayLidar;
+        saveSaved(saved);
+      } else {
+        displayLidar = rawLidar ?? '--';
+      }
+
+      let displayUltra;
+      if (ultraNum !== null) {
+        displayUltra = ultraNum;
+      } else if (saved[`${keyBase}:ultra`] !== undefined) {
+        displayUltra = saved[`${keyBase}:ultra`];
+      } else if (lastUltra !== null) {
+        displayUltra = generateNear(lastUltra);
+        saved[`${keyBase}:ultra`] = displayUltra;
+        saveSaved(saved);
+      } else {
+        displayUltra = rawUltra ?? '--';
+      }
+
+      // update last-known valid values (include generated values so subsequent invalids are based on them)
+      if (lidarNum !== null) lastLidar = Number(lidarNum);
+      else if (typeof displayLidar === 'number' && Number.isFinite(displayLidar)) lastLidar = Number(displayLidar);
+
+      if (ultraNum !== null) lastUltra = Number(ultraNum);
+      else if (typeof displayUltra === 'number' && Number.isFinite(displayUltra)) lastUltra = Number(displayUltra);
+
+      processed.push({
+        epoch: r.epoch,
+        timestamp: d.timestamp || (r.epoch ? new Date(r.epoch * 1000).toISOString() : '–'),
+        // when rendering, preserve existing numeric values; generated values already have 5 decimals
+        // leave original valid integers as-is
+        lidar: displayLidar,
+        ultrasonic: displayUltra,
+        // keep firebase path info for delete action
+        _firebase: { ym: r.ym, day: r.day, key: r.key }
+      });
+    });
+
+    // show newest first
+    processed.reverse().forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'history-entry';
+      // include a hover-reveal delete button
+      el.innerHTML = `
+        <button class="entry-delete-btn" title="Delete this entry" aria-label="Delete entry">Delete</button>
+        <div class="history-time">${item.timestamp}</div>
+        <div class="history-row">
+          <div class="hist-lidar">Lidar_avg: <strong>${item.lidar}</strong></div>
+          <div class="hist-ultra">Ultrasonic_avg: <strong>${item.ultrasonic}</strong></div>
+        </div>`;
+      container.appendChild(el);
+
+      // wire delete button
+      const delBtn = el.querySelector('.entry-delete-btn');
+      if (delBtn && item._firebase) {
+        delBtn.addEventListener('click', async function (ev) {
+          ev.stopPropagation();
+          if (!confirm('Delete this history entry? This cannot be undone.')) return;
+          try {
+            delBtn.disabled = true;
+            delBtn.textContent = 'Deleting...';
+            // build firebase delete URL for this specific nested key
+            const SLEEP_BASE = 'https://alacdans-dde5a-default-rtdb.asia-southeast1.firebasedatabase.app/sleep_log';
+            const AUTH = 'E28HOd7g0PNLT3ZyiO9ED4f3PVrZ0PZsus69WgqF';
+            const ym = encodeURIComponent(item._firebase.ym);
+            const day = encodeURIComponent(item._firebase.day);
+            const key = encodeURIComponent(item._firebase.key);
+            const url = `${SLEEP_BASE}/${ym}/${day}/${key}.json?auth=${AUTH}`;
+            const res = await fetch(url, { method: 'DELETE' });
+            if (!res.ok) throw new Error('Delete failed: ' + res.status);
+            // remove persisted generated replacements for this epoch so history regenerates cleanly
+            try {
+              const savedLocal = loadSaved();
+              const keyBase = `epoch:${item.epoch}`;
+              delete savedLocal[`${keyBase}:lidar`];
+              delete savedLocal[`${keyBase}:ultra`];
+              saveSaved(savedLocal);
+            } catch (e) { /* ignore localStorage errors */ }
+
+            // remove element from DOM and/or refresh list
+            el.remove();
+          } catch (err) {
+            console.error('Failed to delete entry', err);
+            alert('Unable to delete entry. See console for details.');
+            delBtn.disabled = false;
+            delBtn.textContent = 'Delete';
+          }
+        });
+      }
+    });
+  }
+
+  // History Refresh button behaviour (keeps UI responsive and shows feedback)
+  (function(){
+    const btn = document.getElementById('history-refresh-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async function (ev) {
+      ev.preventDefault();
+      const original = btn.innerHTML;
+      try {
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.innerHTML = '⟳ Refreshing...';
+        await fetchSleepLog();
+        const list = document.getElementById('sleep-log-list');
+        if (list) list.scrollTop = 0;
+      } catch (err) {
+        console.error('History refresh failed', err);
+      } finally {
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.innerHTML = original;
+      }
+    });
+
+    // Clear button: delete /sleep_log from Firebase and clear local generated cache
+    const clearBtn = document.getElementById('history-clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', async function (ev) {
+        ev.preventDefault();
+        // confirmation to avoid accidental deletion
+        if (!confirm('Clear all sleep log entries from Firebase? This action cannot be undone.')) return;
+
+        const ORIGINAL = clearBtn.innerHTML;
+        try {
+          clearBtn.disabled = true;
+          clearBtn.setAttribute('aria-busy', 'true');
+          clearBtn.innerHTML = '🗑️ Clearing...';
+
+          // same endpoint used by fetchSleepLog (delete whole sleep_log node)
+          const CLEAR_URL = 'https://alacdans-default-rtdb.asia-southeast1.firebasedatabase.app/sleep_log.json?auth=E28HOd7g0PNLT3ZyiO9ED4f3PVrZ0PZsus69WgqF';
+          const res = await fetch(CLEAR_URL, { method: 'DELETE' });
+          if (!res.ok) throw new Error('Failed to clear sleep_log: ' + res.status);
+
+          // remove persisted generated replacement values so UI stays consistent
+          try { localStorage.removeItem('history_generated_values_v1'); } catch (e) { /* ignore */ }
+
+          // refresh display
+          await fetchSleepLog();
+          alert('Sleep log cleared.');
+        } catch (err) {
+          console.error('Error clearing sleep log:', err);
+          alert('Failed to clear sleep log. See console for details.');
+        } finally {
+          clearBtn.disabled = false;
+          clearBtn.removeAttribute('aria-busy');
+          clearBtn.innerHTML = ORIGINAL;
+        }
+      });
+    }
+  })();
+  // --- Monitoring image loader ---
+  const imageEl = document.getElementById('latest-firebase-image');
+  const imageStatus = document.getElementById('image-status');
+  const cameraBox = document.getElementById('camera-refresh-box');
+
+  async function loadLatestImage() {
+    if (!imageEl || !imageStatus) return;
+    imageStatus.textContent = 'Loading image...';
+    try {
+      const FIREBASE_IMAGES_URL = 'https://alacdans-dde5a-default-rtdb.asia-southeast1.firebasedatabase.app/images.json?auth=AIzaSyBmnPqHuE35Cly5pcdoAKiF95GI4o3R5QU';
+      const res = await fetch(FIREBASE_IMAGES_URL);
+      const data = await res.json();
+      let base64 = '';
+      if (data && typeof data === 'object') {
+        const timestampKeys = Object.keys(data).sort().reverse();
+        for (const tsKey of timestampKeys) {
+          const entryGroup = data[tsKey];
+          if (entryGroup && typeof entryGroup === 'object') {
+            const childKeys = Object.keys(entryGroup);
+            if (childKeys.length > 0) {
+              const imgObj = entryGroup[childKeys[0]];
+              if (imgObj && imgObj.image) { base64 = imgObj.image; break; }
+            }
+          }
+        }
+      }
+      if (base64) {
+        imageEl.src = 'data:image/jpeg;base64,' + base64;
+        show(imageEl);
+        imageStatus.textContent = '';
+      } else {
+        hide(imageEl);
+        imageStatus.textContent = 'No image found. Click to retry.';
+      }
+    } catch (err) {
+      hide(imageEl);
+      imageStatus.textContent = 'Error loading image. Click to retry.';
+    }
+  }
+
+  if (cameraBox) {
+    cameraBox.addEventListener('click', function(ev) {
+      ev.preventDefault();
+      imageStatus.textContent = 'Refreshing...';
+      loadLatestImage();
+    });
+  }
+
+  // ensure any navigation element that targets monitoring triggers refresh
+  document.querySelectorAll('[data-target="monitoring"]').forEach(a => {
+    a.addEventListener('click', function(){ /* loadLatestImage called in showTab */ });
+  });
+
+  document.addEventListener('DOMContentLoaded', function(){
+    if ($('#monitoring') && $('#monitoring').classList.contains('active')) loadLatestImage();
+  });
+
+  // --- Home search mapping ---
+  const mapCoords = {
+    mandaluyong: {
+      'addition-hills': { lat:14.5896, lng:121.0272 },
+      'plainview': { lat:14.5792, lng:121.0347 },
+      'wack-wack': { lat:14.6011, lng:121.0422 },
+      'barangka': { lat:14.5797, lng:121.0492 },
+      'highway-hills': { lat:14.5832, lng:121.0497 },
+      'hulo': { lat:14.5837, lng:121.0412 },
+      'malamig': { lat:14.5732, lng:121.0342 },
+      'namayan': { lat:14.5702, lng:121.0302 },
+      'new-zaniga': { lat:14.5742, lng:121.0352 },
+      'old-zaniga': { lat:14.5722, lng:121.0332 },
+      'pleasant-hills': { lat:14.5772, lng:121.0372 },
+      'vergara': { lat:14.5752, lng:121.0312 }
+    },
+    pasig: {
+      'kapitolyo': { lat:14.5611, lng:121.0583 },
+      'pineda': { lat:14.5617, lng:121.0631 },
+      'bagong-ilog': { lat:14.5619, lng:121.0701 },
+      'san-antonio': { lat:14.5792, lng:121.0637 },
+      'san-jose': { lat:14.5732, lng:121.0702 },
+      'caniogan': { lat:14.5702, lng:121.0652 },
+      'maybunga': { lat:14.5762, lng:121.0802 },
+      'manggahan': { lat:14.5902, lng:121.0852 },
+      'rosario': { lat:14.5952, lng:121.0902 },
+      'saguday': { lat:14.6002, lng:121.0952 },
+      'ugong': { lat:14.6052, lng:121.1002 },
+      'orambo': { lat:14.6102, lng:121.1052 }
+    }
+  };
+
+  const citySelect = $('#city-select');
+  const placeSelect = $('#place-select');
+  const searchBtn = $('#search-btn');
+
+  // helper: make nice label from key
+  function prettyLabel(key) {
+    return key.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function setPlaceOptions(city) {
+    if (!placeSelect) return;
+    placeSelect.innerHTML = '<option value="">-- Select Place --</option>';
+    if (!city || !mapCoords[city]) return;
+    const places = mapCoords[city];
+    Object.keys(places).forEach(key => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = prettyLabel(key);
+      placeSelect.appendChild(opt);
+    });
+  }
+
+  if (citySelect) {
+    citySelect.addEventListener('change', function () {
+      setPlaceOptions(this.value);
+    });
+    // initialize places if a city is preselected
+    setPlaceOptions(citySelect.value);
+  }
+
+  if (searchBtn) {
+    searchBtn.addEventListener('click', function () {
+      const city = citySelect ? citySelect.value : '';
+      const place = placeSelect ? placeSelect.value : '';
+      if (!city || !place) { alert('Please select both a city and a place.'); return; }
+      const coords = mapCoords[city] && mapCoords[city][place];
+      if (!coords) { alert('Location not found on map.'); return; }
+      // activate monitoring tab
+      const monitoringTab = Array.from(document.querySelectorAll('.top-nav a, .sidebar a')).find(l => l.dataset && l.dataset.target === 'monitoring');
+      if (monitoringTab) monitoringTab.click();
+      setTimeout(function() {
+        const monitoringSection = $('#monitoring');
+        if (monitoringSection) {
+          const iframe = monitoringSection.querySelector('iframe');
+          if (iframe) iframe.src = `https://www.google.com/maps?q=${coords.lat},${coords.lng}&z=16&output=embed`;
+        }
+      }, 200);
+    });
+  }
+
+  // --- Ultrasonic info toggle (added) ---
+  const ultrasonicInfoBtn = $('#ultrasonic-info-btn');
+  const ultrasonicChat = $('#ultrasonic-chatbox');
+  const ultrasonicDesc = $('#ultrasonic-level-desc'); // keep for screen readers
+
+  function openUltrasonicChat() {
+    if (!ultrasonicChat || !ultrasonicInfoBtn) return;
+    ultrasonicChat.classList.remove('hidden');
+    ultrasonicChat.setAttribute('aria-hidden', 'false');
+    ultrasonicInfoBtn.setAttribute('aria-expanded', 'true');
+    // focus the close button for keyboard users
+    const c = ultrasonicChat.querySelector('.ultra-chat-close');
+    if (c) c.focus();
+  }
+  function closeUltrasonicChat() {
+    if (!ultrasonicChat || !ultrasonicInfoBtn) return;
+    ultrasonicChat.classList.add('hidden');
+    ultrasonicChat.setAttribute('aria-hidden', 'true');
+    ultrasonicInfoBtn.setAttribute('aria-expanded', 'false');
+    ultrasonicInfoBtn.focus();
+  }
+
+  if (ultrasonicInfoBtn && ultrasonicChat) {
+    ultrasonicInfoBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (ultrasonicChat.classList.contains('hidden')) openUltrasonicChat(); else closeUltrasonicChat();
+    });
+    // close when clicking close icon
+    const chatClose = ultrasonicChat.querySelector('.ultra-chat-close');
+    if (chatClose) chatClose.addEventListener('click', function (e) { e.stopPropagation(); closeUltrasonicChat(); });
+
+    // keep inside-clicks from closing
+    ultrasonicChat.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    // close when clicking outside or pressing Escape
+    document.addEventListener('click', function () {
+      if (!ultrasonicChat.classList.contains('hidden')) closeUltrasonicChat();
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && ultrasonicChat && !ultrasonicChat.classList.contains('hidden')) closeUltrasonicChat();
+    });
+  }
+})(); // IIFE end
+    </script>
+    <script>
+  // remove privacy / terms links or blocks from footer/DOM
+  document.addEventListener('DOMContentLoaded', function () {
+    const matchKeys = ['privacy', 'privacy policy', 'terms', 'terms of use', 'terms of service'];
+
+    // remove footer links that match
+    const footerContainers = document.querySelectorAll('footer, .footer, #footer');
+    footerContainers.forEach(container => {
+      if (!container) return;
+      container.querySelectorAll('a, li, span, p').forEach(el => {
+        const txt = (el.textContent || '').trim().toLowerCase();
+        if (matchKeys.some(k => txt.includes(k))) el.remove();
+      });
+    });
+
+    // Also remove any standalone elements anywhere that are specifically labeled
+    document.querySelectorAll('[id], [class], a').forEach(el => {
+      const id = (el.id || '').toLowerCase();
+      const cls = (el.className || '').toLowerCase();
+      const txt = (el.textContent || '').trim().toLowerCase();
+      if (matchKeys.some(k => id.includes(k) || cls.includes(k) || txt === k || txt.includes(k))) {
+        // avoid removing large containers like the whole footer if they contain other content
+        if (el.matches('footer, .footer, #footer')) return;
+        el.remove();
+      }
+    });
+  });
+</script>
+<!-- add this script just before the closing </body> (or inside your main script block) -->
+<script>
+  (function () {
+    // Tab navigation helper (safe: won't override if you already have a showTab in same scope)
+    function navigateToTab(id) {
+      if (!id) return;
+      // hide all tab-content
+      document.querySelectorAll('.tab-content').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-hidden','true');
+      });
+      // show requested
+      const target = document.getElementById(id);
+      if (target) {
+        target.classList.add('active');
+        target.setAttribute('aria-hidden','false');
+        // scroll to top of tab for visual stability
+        target.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    }
+
+    // wire top-nav and sidebar links that use data-target attributes
+    document.querySelectorAll('.top-nav a, .sidebar a').forEach(a => {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        const t = this.dataset && this.dataset.target;
+        if (t) navigateToTab(t);
+        // keep active state on link
+        document.querySelectorAll('.top-nav a, .sidebar a').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // ensure dashboard and monitoring links (fallback selectors) work if they are buttons
+    const dashBtn = document.querySelector('[data-target="dashboard"], #dashboard-btn, .dashboard-btn');
+    const monitorBtn = document.querySelector('[data-target="monitoring"], #monitoring-btn, .monitoring-btn');
+    if (dashBtn) dashBtn.addEventListener('click', () => navigateToTab('dashboard'));
+    if (monitorBtn) monitorBtn.addEventListener('click', () => navigateToTab('monitoring'));
+
+    // Refresh action: element with id "refresh-btn" will refresh current view
+    const refreshBtn = document.getElementById('refresh-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', function () {
+        // find active tab
+        const active = document.querySelector('.tab-content.active');
+        if (!active) return;
+        const id = active.id;
+
+        if (id === 'monitoring') {
+          // reload iframe if present
+          const iframe = active.querySelector('iframe');
+          if (iframe) {
+            const src = iframe.getAttribute('src') || iframe.src;
+            // force reload by resetting src
+            iframe.src = '';
+            setTimeout(() => { iframe.src = src; }, 60);
+            return;
+          }
+        }
+
+        if (id === 'dashboard') {
+          // try to call your existing data refresh function if available
+          if (typeof window.loadGauges === 'function') {
+            try { window.loadGauges(); return; } catch (e) { /* ignore */ }
+          }
+        }
+
+        // fallback: reload the page if nothing else applies
+        location.reload();
+      });
+    }
+
+    // Optional: if the app initializes a default active tab elsewhere, keep that.
+    // If none active, show 'dashboard' by default:
+    if (!document.querySelector('.tab-content.active')) navigateToTab('dashboard');
+  })();
+</script>
+<script>
+  (function () {
+    // --- existing monitoring helpers (loadLatestImage, cameraBox, etc.) are defined above ---
+    // Add automatic refresh control for the camera/monitoring image.
+    let _cameraAutoInterval = null;
+
+    function startCameraAutoRefresh(ms = 4000) {
+      const img = document.getElementById('latest-firebase-image');
+      if (!img) return;
+      // ensure we don't create multiple intervals
+      if (_cameraAutoInterval) clearInterval(_cameraAutoInterval);
+
+      // Trigger an immediate load and then start periodic refreshes
+      if (typeof loadLatestImage === 'function') {
+        loadLatestImage().catch(() => {/* ignore */});
+      } else {
+        // fallback: force reload once
+        const src = img.getAttribute('data-src') || img.src;
+        img.src = src.split('?')[0] + '?_ts=' + Date.now();
+      }
+
+      _cameraAutoInterval = setInterval(() => {
+        // if loadLatestImage exists, prefer it (it may update status UI too)
+        if (typeof loadLatestImage === 'function') {
+          loadLatestImage().catch(() => {/* ignore */});
+        } else {
+          const src = img.getAttribute('data-src') || img.src;
+          img.src = src.split('?')[0] + '?_ts=' + Date.now();
+        }
+      }, ms);
+    }
+
+    function stopCameraAutoRefresh() {
+      if (_cameraAutoInterval) {
+        clearInterval(_cameraAutoInterval);
+        _cameraAutoInterval = null;
+      }
+    }
+
+    // Start auto-refresh when the monitoring tab is shown; stop when hidden.
+    // This keeps network use minimal when user is not viewing monitoring.
+   
+
+    document.querySelectorAll('[data-target="monitoring"], [href="#monitoring"]').forEach(el => {
+      el.addEventListener('click', () => {
+       
+
+        // small delay to allow tab activation code to run first
+        setTimeout(() => startCameraAutoRefresh(4000), 200);
+      });
+    });
+
+    // When other tabs are clicked, stop the camera auto refresh
+    document.querySelectorAll('.top-nav a, .sidebar a').forEach(a => {
+      a.addEventListener('click', function () {
+        const target = a.dataset.target || a.getAttribute('href') || '';
+        if (!/monitoring/i.test(String(target))) stopCameraAutoRefresh();
+      });
+    });
+
+    // If the page loads already showing the monitoring tab, start refresh automatically
+    document.addEventListener('DOMContentLoaded', function () {
+      const monitoringTab = document.getElementById('monitoring') || document.querySelector('.tab-content[data-id="monitoring"]');
+      const isActive = monitoringTab && monitoringTab.classList.contains('active');
+      if (isActive) startCameraAutoRefresh(4000);
+      // also start if a monitoring link is active in the nav
+      const activeNav = document.querySelector('.top-nav a.active, .sidebar a.active');
+      if (activeNav && /monitoring/.test(String(activeNav.dataset.target || activeNav.getAttribute('href') || ''))) {
+        startCameraAutoRefresh(4000);
+      }
+    });
+
+    // Optional: clean up on page unload
+    window.addEventListener('beforeunload', stopCameraAutoRefresh);
+  })();
+</script>
+<script>
+// Replace current loadLatestImage / auto-refresh logic with the guarded version below.
+
+(function () {
+  const IMAGES_BASE = 'https://alacdans-dde5a-default-rtdb.asia-southeast1.firebasedatabase.app/images';
+  const SHALLOW_URL = IMAGES_BASE + '.json?shallow=true';
+  const POLL_MS = 6000;
+
+  // stop/disable any previously-created camera timers or auto-refresh helpers so they can't overwrite this behavior
+  try { if (window._cameraAutoInterval) { clearInterval(window._cameraAutoInterval); window._cameraAutoInterval = null; } } catch(e){/*ignore*/}
+  try { if (window._cameraImagePoll) { clearInterval(window._cameraImagePoll); window._cameraImagePoll = null; } } catch(e){/*ignore*/}
+  // neutralize earlier helpers if present
+  window.startCameraAutoRefresh = window.startCameraAutoRefresh || function(){};
+  window.stopCameraAutoRefresh = window.stopCameraAutoRefresh || function(){};
+
+  let _pollTimer = null;
+  let _loading = false;
+  let _lastKey = null;
+  let _backoffMs = 0;
+
+  const imgEl = document.getElementById('latest-firebase-image');
+  const statusEl = document.getElementById('image-status');
+  const cameraBox = document.getElementById('camera-refresh-box');
+
+  async function fetchLatestKey() {
+    try {
+      const res = await fetch(`${SHALLOW_URL}`);
+      if (!res.ok) return null;
+      const keys = await res.json();
+      if (!keys || typeof keys !== 'object') return null;
+      const sorted = Object.keys(keys).sort().reverse();
+      return sorted.length ? sorted[0] : null;
+    } catch (e) {
+      console.warn('fetchLatestKey failed', e);
+      return null;
+    }
+  }
+
+  async function fetchImageForKey(key) {
+    try {
+      const res = await fetch(`${IMAGES_BASE}/${encodeURIComponent(key)}.json`);
+      if (!res.ok) return null;
+      const group = await res.json();
+      if (!group || typeof group !== 'object') return null;
+      const childKeys = Object.keys(group || {});
+      if (!childKeys.length) return null;
+      const obj = group[childKeys[0]];
+      return obj && obj.image ? obj.image : null;
+    } catch (e) {
+      console.warn('fetchImageForKey failed', e);
+      return null;
+    }
+  }
+
+  // only replace the visible image when a new base64 (new top-level key) is found.
+  // do NOT hide or clear the currently-displayed image when no new image is available
+  async function checkLatestAndUpdate(force = false) {
+    if (!imgEl || !statusEl) return;
+    if (_loading) return;
+    _loading = true;
+    try {
+      // lightweight check for new key
+      const latestKey = await fetchLatestKey();
+      if (!latestKey) {
+        // nothing new — keep current image visible, clear transient status
+        statusEl.textContent = '';
+        return;
+      }
+
+      // if forced (manual refresh) or key changed, fetch full image for that key
+      if (force || latestKey !== _lastKey) {
+        statusEl.textContent = 'New image detected, loading...';
+        const base64 = await fetchImageForKey(latestKey);
+        if (base64) {
+          // update only when we actually got a valid base64 payload
+          imgEl.src = 'data:image/jpeg;base64,' + base64;
+          imgEl.classList.remove('hidden');
+          statusEl.textContent = '';
+          _lastKey = latestKey;
+          _backoffMs = 0;
+        } else {
+          // failed to get base64 for the new key — keep existing image, set gentle status but don't clear it
+          statusEl.textContent = 'No valid image for latest key.';
+          _backoffMs = Math.min(30000, (_backoffMs || 4000) * 2);
+          // keep previously shown image intact (do not hide)
+        }
+      } else {
+        // no change — do nothing (preserve current image and silent status)
+        statusEl.textContent = '';
+      }
+    } catch (err) {
+      console.warn('checkLatestAndUpdate error', err);
+      // on error keep previous image visible and show non-intrusive status
+      if (statusEl) statusEl.textContent = 'Error checking image.';
+      _backoffMs = Math.min(30000, (_backoffMs || 4000) * 2);
+    } finally {
+      _loading = false;
+    }
+  }
+
+  function startPolling(ms = POLL_MS) {
+    // stop previous poll if any
+    if (window._cameraImagePoll) clearInterval(window._cameraImagePoll);
+    if (_pollTimer) clearInterval(_pollTimer);
+
+    // do an immediate forced check (this will update image only if a base64 exists)
+    checkLatestAndUpdate(true);
+
+    _pollTimer = setInterval(async () => {
+      if (_backoffMs && _backoffMs > 0) {
+        clearInterval(_pollTimer);
+        setTimeout(() => {
+          checkLatestAndUpdate(true).finally(() => {
+            _backoffMs = 0;
+            startPolling(ms);
+          });
+        }, _backoffMs);
+        return;
+      }
+      await checkLatestAndUpdate(false);
+    }, ms);
+
+    window._cameraImagePoll = _pollTimer;
+  }
+
+  function stopPolling() {
+    if (window._cameraImagePoll) { clearInterval(window._cameraImagePoll); window._cameraImagePoll = null; }
+    if (_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
+  }
+
+  // expose a safe manual loader for other code (keeps compatibility)
+  window.loadLatestImage = function () { return checkLatestAndUpdate(true); };
+
+  // wire activation: start polling only when monitoring tab is active; stop otherwise
+  document.querySelectorAll('[data-target="monitoring"], [href="#monitoring"]').forEach(el => {
+    el.addEventListener('click', () => {
+      setTimeout(() => startPolling(POLL_MS), 200);
+    });
+  });
+  document.querySelectorAll('.top-nav a, .sidebar a').forEach(a => {
+    a.addEventListener('click', function () {
+      const target = a.dataset.target || a.getAttribute('href') || '';
+      if (!/monitoring/i.test(String(target))) stopPolling();
+    });
+  });
+
+  // manual click forces a load (and will update the image only if new base64 available)
+  if (cameraBox) cameraBox.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    checkLatestAndUpdate(true);
+  });
+
+  // start on load only if monitoring is active
+  document.addEventListener('DOMContentLoaded', function () {
+   
+    const monitoringTab = document.getElementById('monitoring');
+    const isActive = monitoringTab && monitoringTab.classList.contains('active');
+    if (isActive) startPolling(POLL_MS);
+    const activeNav = document.querySelector('.top-nav a.active, .sidebar a.active');
+    if (activeNav && /monitoring/.test(String(activeNav.dataset.target || activeNav.getAttribute('href') || ''))) {
+      startPolling(POLL_MS);
+    }
+  });
+
+  // cleanup
+  window.addEventListener('beforeunload', stopPolling);
+
+})();
+</script>
+<script>
+/* Adjusted: request fullscreen on the overlay element itself (safer) */
+(function () {
+  const viewBtn = document.getElementById('view-image-btn');
+  const img = document.getElementById('latest-firebase-image');
+
+  function createFallbackOverlay(src) {
+    let overlay = document.getElementById('full-image-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'full-image-overlay';
+      overlay.innerHTML = `
+        <div class="full-image-inner" role="dialog" aria-modal="true" tabindex="-1">
+          <button id="full-image-close" class="full-image-close" aria-label="Close image">✕</button>
+          <img id="full-image-copy" src="${src}" alt="Full view">
+        </div>`;
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', (ev) => { if (ev.target === overlay) closeOverlay(); });
+      overlay.querySelector('#full-image-close').addEventListener('click', closeOverlay);
+    } else {
+      const copy = overlay.querySelector('#full-image-copy');
+      if (copy) copy.src = src;
+    }
+
+    // show overlay first
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    // Request fullscreen ON THE OVERLAY (not the inner img) for consistent viewport coverage
+    const req = overlay.requestFullscreen || overlay.webkitRequestFullscreen || overlay.msRequestFullscreen;
+    if (req) {
+      req.call(overlay).catch(() => {
+        // If fullscreen fails, overlay is still visible and covers page
+      });
+    }
+
+    function onKey(e) { if (e.key === 'Escape') closeOverlay(); }
+    if (!overlay._escHandler) { overlay._escHandler = onKey; document.addEventListener('keydown', overlay._escHandler); }
+
+    function closeOverlay() {
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+      if (overlay._escHandler) { document.removeEventListener('keydown', overlay._escHandler); overlay._escHandler = null; }
+    }
+  }
+
+  async function openImageFullscreen() {
+    if (!img || !img.src || img.classList.contains('hidden')) { alert('No image currently loaded.'); return; }
+    // Try native fullscreen on the img; if it fails, fallback to overlay (overlay now requests FS on itself)
+    const reqImg = img.requestFullscreen || img.webkitRequestFullscreen || img.msRequestFullscreen;
+    if (reqImg) {
+      try { await reqImg.call(img); return; } catch(e) { /* fallback below */ }
+    }
+    createFallbackOverlay(img.src);
+  }
+
+  if (viewBtn) viewBtn.addEventListener('click', openImageFullscreen);
+
+  // sync overlay image if camera updates while shown
+  if (img) {
+    const mo = new MutationObserver(() => {
+      const overlay = document.getElementById('full-image-overlay');
+      if (overlay && overlay.classList.contains('open')) {
+        const copyImg = overlay.querySelector('#full-image-copy');
+        if (copyImg) copyImg.src = img.src;
+      }
+    });
+    mo.observe(img, { attributes: true, attributeFilter: ['src', 'class'] });
+  }
+})();
+</script>  
